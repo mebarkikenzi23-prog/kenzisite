@@ -1,1861 +1,578 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>z4 soccer | منصة كرة القدم العالمية والمباشرة</title>
+<title>ملعب الآن</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*
+  Layout concept: a modern stadium scoreboard — glass panels floating over
+  a deep night-pitch gradient, with a floodlight-sweep hero and a live
+  search ticker, like a contemporary sports-data app rather than a
+  classic newspaper page.
+*/
+:root{
+  --bg:#f3f5f1;
+  --surface:#ffffff;
+  --surface-glass:rgba(255,255,255,.72);
+  --surface-2:#e9ede6;
+  --ink:#0d1f17;
+  --muted:#51695c;
+  --pitch:#149a56;
+  --pitch-deep:#0b3d22;
+  --pitch-ink:#ffffff;
+  --accent:#2f8cff;
+  --gold:#d79b2c;
+  --live:#e5473a;
+  --border:#d7ddd2;
+  --font-display:'Space Grotesk','Tajawal',sans-serif;
+  --font-body:'Tajawal',sans-serif;
+  --font-mono:'Space Grotesk',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#081410;
+    --surface:#11201a;
+    --surface-glass:rgba(22,38,32,.6);
+    --surface-2:#182a22;
+    --ink:#edf5f0;
+    --muted:#95ad9f;
+    --pitch:#27c374;
+    --pitch-deep:#06130d;
+    --pitch-ink:#06130d;
+    --accent:#5fa8ff;
+    --gold:#e8b957;
+    --live:#ff6b5a;
+    --border:#223a2e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#081410;
+  --surface:#11201a;
+  --surface-glass:rgba(22,38,32,.6);
+  --surface-2:#182a22;
+  --ink:#edf5f0;
+  --muted:#95ad9f;
+  --pitch:#27c374;
+  --pitch-deep:#06130d;
+  --pitch-ink:#06130d;
+  --accent:#5fa8ff;
+  --gold:#e8b957;
+  --live:#ff6b5a;
+  --border:#223a2e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  direction:rtl;
+  text-align:right;
+  line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto}
 
-    <!-- خط Cairo و Tajawal العربي و Outfit الإنجليزي -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800;900&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
+/* ---------- splash ---------- */
+#splash{
+  position:fixed;inset:0;z-index:999;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--pitch) 35%, transparent), transparent),
+    linear-gradient(160deg, var(--pitch-deep), #04100a 70%);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  transition:opacity .6s ease, visibility .6s ease;
+}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splash .greet-stack{
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  padding:0 1.2rem;text-align:center;
+}
+#splash .greet{
+  font-family:var(--font-display);
+  font-weight:700;
+  color:#eafff2;
+  font-size:clamp(1.3rem,5vw,2.4rem);
+  letter-spacing:.01em;
+  opacity:0;
+  animation:greetIn 3s ease forwards;
+}
+#splash .mark{
+  width:56px;height:56px;border-radius:50%;margin-bottom:1.1rem;
+  background:repeating-conic-gradient(#eafff2 0 30deg, transparent 0 60deg);
+  opacity:.92;
+  animation:spin 3s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes greetIn{
+  0%{opacity:0;transform:translateY(6px)}
+  8%{opacity:1;transform:translateY(0)}
+  86%{opacity:1}
+  100%{opacity:0}
+}
+#splash .credit{
+  margin-top:1.4rem;font-size:.78rem;color:#9fe9bf;letter-spacing:.03em;font-weight:700;
+}
+@media (prefers-reduced-motion: reduce){
+  #splash .greet{animation:none;opacity:1}
+  #splash .mark{animation:none}
+}
 
-    <!-- مكتبة Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Cairo', 'Outfit', 'sans-serif'],
-                    }
-                }
-            }
-        };
-    </script>
+/* ---------- header ---------- */
+.site-header{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));
+  padding-top:calc(env(safe-area-inset-top,0px) + .8rem);
+  padding-bottom:.8rem;
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.site-header .wrap{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.55rem;flex:none}
+.brand .mark{
+  width:28px;height:28px;border-radius:50%;flex:none;
+  background:repeating-conic-gradient(var(--pitch) 0 30deg, transparent 0 60deg);
+}
+.brand span{font-family:var(--font-display);font-weight:800;font-size:1.15rem}
+nav{display:flex;gap:1rem;font-size:.86rem;font-weight:700;flex:none}
+nav a{opacity:.85;text-decoration:none;white-space:nowrap}
+nav a:hover{opacity:1;text-decoration:underline}
 
-    <style>
-        body {
-            background-color: #050714;
-            color: #f8fafc;
-            font-family: 'Tajawal', 'Cairo', sans-serif;
-            overflow-x: hidden;
-        }
-        /* خلفية متعددة الألوان نابضة بالحياة */
-        .vibrant-bg {
-            background:
-                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.22), transparent 42%),
-                radial-gradient(circle at 88% 15%, rgba(139, 92, 246, 0.22), transparent 45%),
-                radial-gradient(circle at 80% 75%, rgba(6, 182, 212, 0.20), transparent 45%),
-                radial-gradient(circle at 18% 82%, rgba(245, 158, 11, 0.18), transparent 45%),
-                #050714;
-        }
-        .glass-panel {
-            background: rgba(13, 18, 36, 0.80);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255, 255, 255, 0.10);
-        }
-        .rainbow-border {
-            position: relative;
-            background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(6,182,212,0.18), rgba(168,85,247,0.22), rgba(245,158,11,0.18));
-            border: 1px solid rgba(255, 255, 255, 0.16);
-        }
-        .live-pulse {
-            animation: pulseLive 1.4s infinite;
-        }
-        @keyframes pulseLive {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(1.22); }
-        }
-        .spin-refresh {
-            animation: spinOnce 0.7s ease-in-out;
-        }
-        @keyframes spinOnce {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .card-hover {
-            transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
-        }
-        .card-hover:hover {
-            transform: translateY(-5px);
-            border-color: rgba(52, 211, 153, 0.55);
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.search-box{
+  flex:1 1 220px;min-width:0;
+  display:flex;align-items:center;gap:.5rem;
+  background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:.5rem .9rem;
+}
+.search-box svg{flex:none;opacity:.6}
+.search-box input{
+  flex:1;min-width:0;border:none;background:none;outline:none;color:var(--ink);
+  font-family:var(--font-body);font-size:.88rem;
+}
+.search-box input::placeholder{color:var(--muted)}
 
-        /* تأثير الخط effect fade وتأثير الكتابة للترحيب واللغات العالمية */
-        @keyframes effectFade {
-            0% {
-                opacity: 0;
-                transform: translateY(14px) scale(0.97);
-                filter: blur(6px);
-            }
-            12% {
-                opacity: 1;
-                transform: translateY(0px) scale(1);
-                filter: blur(0px);
-            }
-            88% {
-                opacity: 1;
-                transform: translateY(0px) scale(1);
-                filter: blur(0px);
-            }
-            100% {
-                opacity: 0;
-                transform: translateY(-12px) scale(1.02);
-                filter: blur(6px);
-            }
-        }
-        .effect-fade {
-            animation: effectFade 5s ease-in-out forwards;
-        }
-        .intro-fancy-font {
-            font-family: 'Cairo', 'Tajawal', 'Outfit', sans-serif;
-            letter-spacing: 0.01em;
-        }
-        .typewriter-cursor::after {
-            content: '|';
-            display: inline-block;
-            margin-right: 4px;
-            margin-left: 4px;
-            color: #34d399;
-            animation: blinkCursor 0.75s infinite;
-        }
-        @keyframes blinkCursor {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0; }
-        }
-        .intro-prism-bg {
-            background:
-                radial-gradient(circle at 18% 22%, rgba(16, 185, 129, 0.28), transparent 46%),
-                radial-gradient(circle at 82% 20%, rgba(168, 85, 247, 0.28), transparent 48%),
-                radial-gradient(circle at 75% 80%, rgba(6, 182, 212, 0.25), transparent 50%),
-                radial-gradient(circle at 22% 82%, rgba(245, 158, 11, 0.24), transparent 48%),
-                #040611;
-        }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col vibrant-bg">
+.live-pill{
+  display:inline-flex;align-items:center;gap:.4rem;flex:none;
+  background:var(--live);color:#fff;font-weight:800;font-size:.68rem;
+  padding:.3rem .6rem;border-radius:999px;letter-spacing:.03em;
+}
+.live-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){.live-pill::before{animation:none}}
 
-    <!-- =========================================================
-         0. الدخولية التفاعلية الفورية (مرحبا azou -> تحية اللغات العالمية بـ effect fade -> تابع حسابات المحرر -> الموقع)
-         ========================================================= -->
-    <div id="fog-intro-screen" class="fixed inset-0 z-[60] intro-prism-bg backdrop-blur-2xl flex flex-col items-center justify-center p-6 select-none">
-        <div class="w-full max-w-3xl glass-panel rounded-3xl p-6 sm:p-10 border border-white/15 shadow-2xl text-center space-y-6">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-purple-500/20 border border-white/15 text-xs font-black text-cyan-200">
-                <span>✦</span>
-                <span>z4 soccer • GLOBAL FOOTBALL SEARCH & LIVE HUB</span>
-                <span>✦</span>
-            </div>
+#search-status{font-size:.78rem;color:var(--muted);margin:0 0 1rem;display:none}
+#search-status.show{display:block}
+#no-results{display:none;text-align:center;padding:2rem 1rem;color:var(--muted);font-size:.9rem}
+#no-results.show{display:block}
+#no-results a{color:var(--accent);font-weight:700;text-decoration:underline}
 
-            <!-- مرحلة 1: رسالة الترحيب الخاصة بـ azou -->
-            <div id="azou-welcome-stage" class="effect-fade space-y-3 py-4">
-                <p class="intro-fancy-font text-xl sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-l from-emerald-300 via-cyan-200 to-amber-300 leading-relaxed">
-                    مرحبا azou انت اول مجربي نسختنا الاولية للموقع ارجو الاستمتاع
-                </p>
-                <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold">
-                    EXCLUSIVE BETA TESTER • Z4 SOCCER
-                </span>
-            </div>
+main{padding-block:1.6rem 3rem}
+.section{margin-top:2.4rem}
+.section-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  border-bottom:2px solid var(--pitch);padding-bottom:.5rem;margin-bottom:1.1rem;
+}
+.section-head h2{font-size:1.25rem}
+.section-head .tag{font-size:.76rem;color:var(--muted);font-weight:700}
 
-            <!-- مرحلة 1B: لقطة فنية رياضية لمدة 3 ثوانٍ -->
-            <div id="moment-3sec-stage" class="hidden effect-fade space-y-3 py-3">
-                <div class="max-w-md mx-auto rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-black/60">
-                    <img src="https://placehold.co/640x320/0f172a/34d399?text=MESSI+%26+RONALDO+%7C+Z4+SOCCER+3S" onerror="this.src='https://placehold.co/640x320/0f172a/34d399?text=Z4+SOCCER'" alt="ميسي ورونالدو" class="w-full h-44 sm:h-52 object-cover">
-                </div>
-                <p class="intro-fancy-font text-sm sm:text-base font-extrabold text-amber-200">
-                    Messi &amp; Ronaldo • لحظة رياضية مميزة (3 ثوانٍ)
-                </p>
-            </div>
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:18px;
+  background:linear-gradient(135deg, var(--pitch-deep) 0%, #0d3a22 55%, #15532f 100%);
+  color:#eafff2;padding:1.8rem;isolation:isolate;
+}
+.hero-art{
+  position:absolute;inset:0;z-index:0;opacity:.9;
+}
+.hero-content{position:relative;z-index:1;display:grid;grid-template-columns:1.25fr 1fr;gap:1.4rem}
+.hero .eyebrow{color:var(--gold);font-weight:800;font-size:.76rem;letter-spacing:.05em;margin-bottom:.5rem;display:block}
+.hero h1{font-size:1.65rem;margin-bottom:.6rem}
+.hero p{color:#cfe9da;font-size:.94rem;margin:0}
+.hero-side{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;
+  padding:1rem;backdrop-filter:blur(6px);
+  display:flex;flex-direction:column;gap:.65rem;min-width:0;
+}
+.hero-side h3{font-size:.76rem;color:#bfe3cd;letter-spacing:.03em;font-weight:700}
+.mini-row{display:flex;justify-content:space-between;gap:.5rem;font-size:.85rem;min-width:0}
+.mini-row b{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 
-            <!-- مرحلة 2: التحية بكل لغات العالم مع تأثير effect fade وتأثير الكتابة -->
-            <div id="world-languages-stage" class="hidden min-h-[165px] flex flex-col items-center justify-center py-3">
-                <div id="fog-greeting-text" class="intro-fancy-font effect-fade typewriter-cursor text-3xl sm:text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-l from-emerald-300 via-cyan-200 via-purple-300 to-amber-300 drop-shadow-2xl leading-tight">
-                    مرحباً
-                </div>
-                <div id="fog-greeting-sub" class="mt-3 text-xs sm:text-sm font-extrabold tracking-widest uppercase text-amber-200/90">
-                    العربية • 1 / 12
-                </div>
-            </div>
+/* ---------- match grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.85rem}
+.match-card{
+  background:var(--surface-glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:12px;
+  padding:.85rem .95rem;display:flex;flex-direction:column;gap:.55rem;min-width:0;
+  transition:transform .15s ease, border-color .15s ease;
+}
+.match-card:hover{transform:translateY(-2px);border-color:var(--pitch)}
+.match-meta{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-weight:700}
+.match-meta .status-final{color:var(--pitch)}
+.team-row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:0}
+.team-row .name{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.team-row .score{
+  font-family:var(--font-mono);font-weight:800;font-size:1.05rem;
+  font-variant-numeric:tabular-nums;flex:none;min-width:1.6em;text-align:center;
+}
+.team-row.winner .name{color:var(--pitch)}
+.probs{display:flex;gap:.35rem;font-size:.68rem;color:var(--muted);font-family:var(--font-mono);flex-wrap:wrap}
+.probs b{color:var(--ink)}
+.league-badge{
+  display:inline-flex;align-items:center;gap:.35rem;font-size:.7rem;font-weight:800;
+  color:var(--pitch);background:color-mix(in srgb, var(--pitch) 14%, transparent);
+  padding:.2rem .55rem;border-radius:999px;margin-bottom:.2rem;align-self:flex-start;
+}
 
-            <!-- مرحلة 3: تابع حسابات المحرر ثم الدخول إلى الموقع -->
-            <div id="editor-follow-stage" class="hidden space-y-5 py-2">
-                <div class="space-y-1.5">
-                    <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-black">
-                        EDITOR SOCIAL ACCOUNTS
-                    </span>
-                    <h2 class="intro-fancy-font text-2xl sm:text-3xl font-black text-white">
-                        تابع حسابات المحرر
-                    </h2>
-                    <p class="text-xs sm:text-sm text-gray-300">
-                        تواصل وتابع أحدث المقاطع والتغطيات الكروية على منصات التواصل
-                    </p>
-                </div>
+/* ---------- news ---------- */
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.news-card{
+  background:var(--surface-glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:12px;
+  padding:1rem;min-width:0;transition:transform .15s ease, border-color .15s ease;
+}
+.news-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.news-card .cat{font-size:.68rem;font-weight:800;color:var(--gold);letter-spacing:.03em}
+.news-card h3{font-size:1rem;margin:.35rem 0 .3rem}
+.news-card p{font-size:.84rem;color:var(--muted);margin:0}
+.news-card time{font-size:.72rem;color:var(--muted);display:block;margin-top:.5rem;font-family:var(--font-mono)}
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-xl mx-auto">
-                    <a href="https://instagram.com/Z4hroo" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 py-3.5 rounded-2xl bg-gradient-to-l from-pink-500/20 via-purple-500/20 to-amber-500/20 border border-pink-400/40 hover:border-pink-300 text-white text-xs sm:text-sm font-black transition-all">
-                        <span>📸 Instagram</span>
-                        <span class="text-pink-300 font-mono" dir="ltr">Z4hroo</span>
-                    </a>
-                    <a href="https://tiktok.com/@lin.__.x7" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 py-3.5 rounded-2xl bg-gradient-to-l from-cyan-500/20 to-rose-500/20 border border-cyan-400/40 hover:border-cyan-300 text-white text-xs sm:text-sm font-black transition-all">
-                        <span>🎵 TikTok</span>
-                        <span class="text-cyan-300 font-mono" dir="ltr">lin.__.x7</span>
-                    </a>
-                </div>
+footer{
+  border-top:1px solid var(--border);padding-block:1.4rem calc(1.4rem + env(safe-area-inset-bottom,0px));
+  color:var(--muted);font-size:.82rem;
+}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+footer .credit{font-weight:800;color:var(--pitch)}
 
-                <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <button onclick="finishFogIntro()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-400 via-cyan-400 to-purple-500 text-gray-950 font-black text-sm shadow-xl hover:brightness-110 transition-all">
-                        🔍 دخول الموقع وفتح محرك البحث الآن
-                    </button>
-                    <span id="auto-enter-countdown" class="text-xs text-cyan-300 font-bold">
-                        حسابات المحرر معروضة لمدة 5 ثوانٍ...
-                    </span>
-                </div>
-            </div>
+@media (max-width:640px){
+  .hero-content{grid-template-columns:1fr}
+  nav{display:none}
+  .section-head h2{font-size:1.05rem}
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Space+Grotesk:wght@500;700&display=swap">
 
-            <div class="flex items-center justify-center gap-2 pt-1">
-                <button onclick="finishFogIntro()" class="px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 text-xs font-bold transition-all">
-                    تخطي المقدمة والدخول مباشرة ←
-                </button>
-            </div>
-        </div>
+<div id="splash" role="dialog" aria-label="ترحيب">
+  <div class="greet-stack">
+    <div class="mark"></div>
+    <div class="greet" id="greet">مرحبًا</div>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="wrap">
+    <div class="brand">
+      <div class="mark"></div>
+      <span>ملعب الآن</span>
     </div>
-
-    <!-- =========================================================
-         2. الشريط العلوي للموقع (Navbar)
-         ========================================================= -->
-    <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-purple-500 flex items-center justify-center text-gray-950 font-black text-lg shadow-lg shadow-emerald-500/25">
-                    Z4
-                </div>
-                <div>
-                    <span class="font-black text-xl tracking-wider text-white">z4 <span class="text-transparent bg-clip-text bg-gradient-to-l from-emerald-400 to-cyan-300">soccer</span></span>
-                    <span class="hidden md:inline-block mr-2 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-500/20 to-purple-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold">2026 / 2027 LIVE</span>
-                </div>
-            </div>
-
-            <!-- روابط التنقل -->
-            <nav class="hidden lg:flex items-center gap-5 text-xs font-extrabold text-gray-200">
-                <a href="#global-search-hub" class="hover:text-cyan-300 transition-colors">🔍 محرك البحث</a>
-                <a href="#algeria-hub" class="hover:text-emerald-400 transition-colors">🇩🇿 الخُضر والدوري الجزائري</a>
-                <a href="#live-center" class="hover:text-rose-400 transition-colors">🔴 مباشر الآن</a>
-                <a href="#matches-hub" class="hover:text-purple-300 transition-colors">🗓️ المباريات</a>
-                <a href="#news-hub" class="hover:text-amber-400 transition-colors">📰 أحدث الأخبار</a>
-            </nav>
-
-            <!-- أزرار التحديث الفوري وإعادة عرض الترحيب وموسوعة البيانات الضخمة -->
-            <div class="flex items-center gap-2">
-                <button onclick="openMegaVaultModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-l from-purple-500 to-amber-500 text-gray-950 font-black text-xs shadow-md hover:brightness-110 transition-all">
-                    <span>⚡</span>
-                    <span>الموسوعة الضخمة</span>
-                </button>
-                <button onclick="refreshAllData()" title="تحديث المعلومات والأخبار" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-500 text-gray-950 font-black text-xs shadow-md hover:brightness-110 transition-all">
-                    <span id="refresh-icon">🔄</span>
-                    <span>تحديث</span>
-                </button>
-                <button onclick="replayIntroSequence()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white">
-                    ✨ إعادة التحية
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- شريط حالة التحديث الفوري + تفضيلات المستخدم المختارة -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-        <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border border-cyan-500/20">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-pulse"></span>
-                <span id="last-updated-text" class="text-emerald-300 font-bold">آخر تحديث للمعلومات: الآن (28 نوفمبر 2026)</span>
-            </div>
-            <div id="user-prefs-bar" class="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-300">
-                <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-bold">تصفح شامل لكافة الدوريات والمنتخبات</span>
-            </div>
-        </div>
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="search" type="text" placeholder="ابحث عن فريق، لاعب أو خبر..." autocomplete="off">
     </div>
+    <nav>
+      <a href="#epl">الإنجليزي</a>
+      <a href="#liga">الليغا</a>
+      <a href="#upcoming">القادمة</a>
+      <a href="#news">أخبار</a>
+    </nav>
+    <span class="live-pill">مباشر</span>
+  </div>
+</header>
 
-    <!-- =========================================================
-         3. الواجهة الرئيسية الملونة (Hero Section)
-         ========================================================= -->
-    <section class="pt-5 pb-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rainbow-border rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-                    <div class="lg:col-span-7 space-y-4">
-                        <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/50 border border-white/15 text-xs font-black">
-                            <span class="text-emerald-400">أهلاً بك</span> •
-                            <span class="text-cyan-300">Welcome</span> •
-                            <span class="text-purple-300">Bienvenue</span> •
-                            <span class="text-amber-300">Bienvenido</span>
-                        </div>
-                        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight">
-                            عالم كرة القدم الحي بين يديك في <span class="text-transparent bg-clip-text bg-gradient-to-l from-emerald-400 via-cyan-300 to-purple-400">z4 soccer</span>
-                        </h1>
-                        <p class="text-gray-200 text-sm sm:text-base leading-relaxed max-w-2xl">
-                            تغطية شاملة ومحدّثة لحظة بلحظة لأخبار <strong>المنتخب الجزائري</strong> والدوري الجزائري المحترف، المباريات الجارية والقادمة، إحصائيات الأداء الدقيقة، وثروات وأعمار نجوم العالم لموسم <strong>2026/2027</strong>.
-                        </p>
-                        <div class="flex flex-wrap gap-3 pt-2">
-                            <a href="#algeria-hub" class="px-5 py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-green-600 text-gray-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/25 hover:brightness-110 transition-all">
-                                🇩🇿 أخبار منتخب الجزائر والدوري المحلي
-                            </a>
-                            <a href="#live-center" class="px-5 py-3 rounded-2xl bg-gradient-to-l from-rose-500 to-amber-500 text-white font-black text-xs sm:text-sm shadow-lg hover:brightness-110 transition-all">
-                                🔴 المباراة الجارية الآن
-                            </a>
-                            <a href="#news-hub" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm transition-all">
-                                📰 كل الأخبار العالمية
-                            </a>
-                        </div>
-                    </div>
+<main class="wrap">
 
-                    <!-- بطاقات سريعة ملونة -->
-                    <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
-                        <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-950/90 to-black/70 border border-emerald-400/30">
-                            <span class="text-[11px] text-emerald-300 font-bold block">🇩🇿 المنتخب الجزائري</span>
-                            <span class="text-base sm:text-lg font-black text-white mt-1 block">صدارة مجموعته</span>
-                            <span class="text-[11px] text-gray-300">تحضيرات قوية بعد تألق مونديال 2026</span>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-gradient-to-br from-rose-950/90 to-black/70 border border-rose-400/30">
-                            <span class="text-[11px] text-rose-300 font-bold block">🔴 مباشر الآن</span>
-                            <span class="text-base sm:text-lg font-black text-white mt-1 block">إيبسويتش 1 - 2 فيلا</span>
-                            <span class="text-[11px] text-gray-300">الدوري الإنجليزي الممتاز • د 53</span>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-gradient-to-br from-purple-950/90 to-black/70 border border-purple-400/30">
-                            <span class="text-[11px] text-purple-300 font-bold block">👑 الأعلى ثروة 2026</span>
-                            <span class="text-base sm:text-lg font-black text-amber-400 mt-1 block">رونالدو • 1.4B$</span>
-                            <span class="text-[11px] text-gray-300">يليه ميسي 650M$ ومبابي 180M$</span>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-gradient-to-br from-cyan-950/90 to-black/70 border border-cyan-400/30">
-                            <span class="text-[11px] text-cyan-300 font-bold block">🏆 بطل العالم 2026</span>
-                            <span class="text-base sm:text-lg font-black text-white mt-1 block">🇪🇸 إسبانيا (1 - 0)</span>
-                            <span class="text-[11px] text-gray-300">حسمت اللقب أمام الأرجنتين</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         5. مركز المباريات الجارية الآن (Live Match Center)
-         ========================================================= -->
-    <section id="live-center" class="py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-rose-500/35 shadow-2xl space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
-                    <div class="flex items-center gap-3">
-                        <span class="w-3 h-3 rounded-full bg-rose-500 live-pulse"></span>
-                        <div>
-                            <span class="text-xs font-black text-rose-400">مباشر الآن • الدوري الإنجليزي الممتاز (الجولة 12)</span>
-                            <h2 class="text-xl sm:text-2xl font-black text-white">إيبسويتش تاون ضد أستون فيلا</h2>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3 bg-black/50 px-4 py-2 rounded-2xl border border-white/10">
-                        <span class="text-2xl sm:text-3xl font-black font-mono text-white">2 - 2</span>
-                        <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-black font-mono">
-                            د <span id="live-minute">79</span>'
-                        </span>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    <div class="lg:col-span-7 space-y-3" id="live-stats-bars"></div>
-                    <div class="lg:col-span-5 bg-black/40 rounded-2xl p-4 border border-white/10 space-y-3 text-xs">
-                        <h3 class="font-black text-cyan-300 text-sm">⚡ أبرز أحداث اللقاء اللحظية (مؤكدة)</h3>
-                        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-                            <span class="text-emerald-400 font-black">د 56' • هدف التعادل لإيبسويتش تاون (ليف ديفيس):</span>
-                            <p class="text-gray-300 mt-0.5">ليف ديفيس يدرك التعادل لإيبسويتش بعد تأكيد تقنية VAR ليصبح اللقاء 2-2.</p>
-                        </div>
-                        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-                            <span class="text-cyan-400 font-black">د 27' • هدف لأستون فيلا (جواو غوميز):</span>
-                            <p class="text-gray-300 mt-0.5">جواو غوميز يعيد التقدم لأستون فيلا في الشوط الأول.</p>
-                        </div>
-                        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-                            <span class="text-amber-400 font-black">د 18' و د 16' • تبادل سريع للأهداف:</span>
-                            <p class="text-gray-300 mt-0.5">أليسون يفتتح التسجيل لأستون فيلا (د 16') ثم يرد Emersonn لإيبسويتش (د 18').</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         5.5 محرك البحث الموسوعي الفوري لأي لاعب، منتخب، نادي، أو دوري في العالم
-         ========================================================= -->
-    <section id="global-search-hub" class="py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rainbow-border rounded-3xl p-6 sm:p-8 border-2 border-cyan-400/45 shadow-2xl space-y-5 bg-gradient-to-br from-[#0b1229]/95 via-[#13102b]/95 to-[#081d26]/95">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <span class="px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500/25 via-cyan-500/25 to-purple-500/25 text-cyan-200 text-xs font-black">محرك بحث كروي عالمي فوري • Z4 GOOGLE-STYLE SOCCER SEARCH</span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">محرك البحث الشامل عن كل ما يخص كرة القدم في العالم</h2>
-                        <p class="text-xs sm:text-sm text-gray-200 mt-1">ابحث كأنك في جوجل عن أي نادي، منتخب، لاعب، مدرب، ملعب، أو بطولة (مثل: الجزائر، مولودية الجزائر، شبيبة القبائل، ريال مدريد، برشلونة، النصر، الهلال، مبابي، يامال، محرز، الدوري الجزائري، البريميرليغ، الليغا، دوري الأبطال).</p>
-                    </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <input id="universal-search-input" oninput="runUniversalSearch()" type="text" placeholder="🔍 اكتب هنا أي لاعب، منتخب، نادي، أو دوري في العالم..." class="flex-1 bg-black/70 border border-cyan-400/45 rounded-2xl px-4 py-3.5 text-sm text-white placeholder-gray-300 focus:outline-none focus:border-emerald-400 shadow-inner">
-                    <select id="universal-type-filter" onchange="runUniversalSearch()" class="bg-black/70 border border-purple-400/45 rounded-2xl px-4 py-3.5 text-xs sm:text-sm font-bold text-white focus:outline-none">
-                        <option value="all">الكل (أندية، منتخبات، لاعبين، دوريات)</option>
-                        <option value="نادي">الأندية العالمية والعربية والجزائرية</option>
-                        <option value="منتخب">المنتخبات الوطنية</option>
-                        <option value="لاعب">اللاعبون والنجوم</option>
-                        <option value="دوري">الدوريات والبطولات</option>
-                    </select>
-                </div>
-
-                <!-- وسوم بحث سريعة متعددة الألوان -->
-                <div class="flex flex-wrap gap-2 text-[11px] font-extrabold">
-                    <span class="text-gray-300 self-center">بحث سريع:</span>
-                    <button onclick="quickSearchTerm('الجزائر')" class="px-3 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/30">🇩🇿 الجزائر</button>
-                    <button onclick="quickSearchTerm('مولودية الجزائر')" class="px-3 py-1 rounded-full bg-green-500/20 hover:bg-green-500/35 text-green-200 border border-green-400/30">⚽ مولودية الجزائر</button>
-                    <button onclick="quickSearchTerm('ريال مدريد')" class="px-3 py-1 rounded-full bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/30">👑 ريال مدريد</button>
-                    <button onclick="quickSearchTerm('برشلونة')" class="px-3 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/30">🔵 برشلونة</button>
-                    <button onclick="quickSearchTerm('مبابي')" class="px-3 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30">⚡ مبابي</button>
-                    <button onclick="quickSearchTerm('يامال')" class="px-3 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/30">🌟 يامال</button>
-                    <button onclick="quickSearchTerm('الدوري الجزائري')" class="px-3 py-1 rounded-full bg-teal-500/20 hover:bg-teal-500/35 text-teal-200 border border-teal-400/30">🏆 الدوري الجزائري</button>
-                </div>
-
-                <div id="universal-search-results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         4. بوابة المنتخب الجزائري والدوري الجزائري المحترف (Algeria Hub)
-         ========================================================= -->
-    <section id="algeria-hub" class="py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                <div class="flex items-center gap-3">
-                    <img src="https://ssl.gstatic.com/onebox/media/sports/logos/optimized/-zzT3_3TWS1ZrjuUr-qs5A_500x500.png" onerror="this.style.display='none'" alt="الجزائر" class="w-10 h-10 object-contain">
-                    <div>
-                        <span class="text-xs font-extrabold text-emerald-400">تغطية خاصة ومفصّلة وحصرية • 2026/2027</span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white">أحدث أخبار منتخب الجزائر والدوري الجزائري</h2>
-                    </div>
-                </div>
-                <span class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-black">
-                    🇩🇿 الخُضر • الرابطة المحترفة الأولى موبيليس
-                </span>
-            </div>
-
-            <div id="algeria-news-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
-
-            <!-- جدول تفصيلي موسّع لأبرز أندية الرابطة المحترفة الأولى الجزائرية ونجوم الخُضر -->
-            <div class="mt-6 glass-panel rounded-3xl p-5 sm:p-6 border border-emerald-400/25">
-                <h3 class="text-base sm:text-lg font-black text-emerald-300 mb-3">📋 ملف تفصيلي: أبرز محطات المنتخب الجزائري والدوري الجزائري (2026/2027)</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
-                    <div class="p-3.5 rounded-2xl bg-black/45 border border-white/10">
-                        <span class="text-emerald-400 font-black block mb-1">🎯 المنظومة التكتيكية للخُضر</span>
-                        <p class="text-gray-300 leading-relaxed">اعتماد التحولات السريعة، الضغط العالي المنظم، وتنوّع الحلول بين الأجنحة والعمق الهجومي مع الحفاظ على التوازن الدفاعي في المباريات الكبرى.</p>
-                    </div>
-                    <div class="p-3.5 rounded-2xl bg-black/45 border border-white/10">
-                        <span class="text-cyan-400 font-black block mb-1">🏟️ البنية التحتية والملاعب</span>
-                        <p class="text-gray-300 leading-relaxed">احتضان قمم الدوري الجزائري والمباريات الدولية على ملاعب حديثة مثل نيلسون مانديلا، حسين آيت أحمد، علي عمار، وميلود هدفي بوهران.</p>
-                    </div>
-                    <div class="p-3.5 rounded-2xl bg-black/45 border border-white/10">
-                        <span class="text-purple-400 font-black block mb-1">🔥 أبرز المواهب الجزائرية</span>
-                        <p class="text-gray-300 leading-relaxed">متابعة دقيقة لمسيرة محمد أمين عمورة، ريان آيت نوري، أمين غويري، إبراهيم مازة، وأيوب بوعدي في أقوى المنافسات الأوروبية.</p>
-                    </div>
-                    <div class="p-3.5 rounded-2xl bg-black/45 border border-white/10">
-                        <span class="text-amber-400 font-black block mb-1">📈 أرقام وإحصائيات الموسم</span>
-                        <p class="text-gray-300 leading-relaxed">تغطية معدلات التسجيل، نسب الاستحواذ، دقة التمرير، وتأثير البدلاء في اللحظات الحاسمة عبر مختلف جولات الموسم الكروي.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         6. جدول المباريات القادمة والنتائج (يشمل الدوري الجزائري والأوروبي)
-         ========================================================= -->
-    <section id="matches-hub" class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-                <div>
-                    <h2 class="text-2xl sm:text-3xl font-black text-white">المباريات القادمة ونتائج الدوريات</h2>
-                    <p class="text-gray-300 text-xs sm:text-sm mt-1">مواعيد رسمية بتوقيت الجزائر (GMT+1) شاملة الرابطة المحترفة الجزائرية والدوريات الكبرى</p>
-                </div>
-
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="switchMatchTab('upcoming', this)" class="match-tab-btn px-4 py-2 rounded-xl bg-gradient-to-l from-emerald-400 to-cyan-400 text-gray-950 font-black text-xs">
-                        🗓️ المباريات القادمة
-                    </button>
-                    <button onclick="switchMatchTab('finished', this)" class="match-tab-btn px-4 py-2 rounded-xl bg-white/10 text-gray-200 hover:bg-white/15 font-bold text-xs">
-                        ✅ نتائج انتهت حديثًا
-                    </button>
-                </div>
-            </div>
-
-            <!-- أزرار الفلترة الملونة -->
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-2">
-                <button onclick="filterLeague('all', this)" class="league-btn px-3.5 py-1.5 rounded-xl bg-purple-500/30 border border-purple-400/40 text-white text-xs font-extrabold whitespace-nowrap">كل البطولات</button>
-                <button onclick="filterLeague('الدوري الجزائري المحترف', this)" class="league-btn px-3.5 py-1.5 rounded-xl bg-white/5 text-gray-300 hover:text-white text-xs font-bold whitespace-nowrap">🇩🇿 الدوري الجزائري المحترف</button>
-                <button onclick="filterLeague('الدوري الإنجليزي الممتاز', this)" class="league-btn px-3.5 py-1.5 rounded-xl bg-white/5 text-gray-300 hover:text-white text-xs font-bold whitespace-nowrap">🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي</button>
-                <button onclick="filterLeague('الدوري الإسباني', this)" class="league-btn px-3.5 py-1.5 rounded-xl bg-white/5 text-gray-300 hover:text-white text-xs font-bold whitespace-nowrap">🇪🇸 الدوري الإسباني</button>
-                <button onclick="filterLeague('الدوري الإيطالي والألماني', this)" class="league-btn px-3.5 py-1.5 rounded-xl bg-white/5 text-gray-300 hover:text-white text-xs font-bold whitespace-nowrap">🇮🇹🇩🇪 الإيطالي والألماني</button>
-                <button onclick="filterLeague('دوري أبطال أوروبا', this)" class="league-btn px-3.5 py-1.5 rounded-xl bg-white/5 text-gray-300 hover:text-white text-xs font-bold whitespace-nowrap">🏆 دوري أبطال أوروبا</button>
-            </div>
-
-            <div id="matches-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         7. قسم أحدث أخبار كرة القدم العالمية والعربية (Global Breaking News)
-         ========================================================= -->
-    <section id="news-hub" class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between mb-6">
-                <div>
-                    <span class="text-xs font-extrabold text-amber-400">نشرة الأخبار المحدّثة • 2026/2027</span>
-                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">أحدث أخبار كرة القدم والانتقالات والبطولات</h2>
-                </div>
-            </div>
-            <div id="global-news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         8. موسوعة أشهر اللاعبين: أعمارهم وثرواتهم (Stars & Wealth)
-         ========================================================= -->
-    <section id="stars-section" class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-                <div>
-                    <span class="text-xs font-extrabold text-purple-400">بيانات Forbes 2026 الموثّقة</span>
-                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">أشهر نجوم كرة القدم: أعمارهم وثرواتهم</h2>
-                    <p class="text-gray-300 text-xs sm:text-sm mt-1">تشمل نجوم الجزائر والعرب والعالم مع تفاصيل الأندية والدخل السنوي وصافي الثروة</p>
-                </div>
-                <div>
-                    <input id="search-players" oninput="renderPlayers()" type="text" placeholder="ابحث باسم اللاعب (مثلاً: محرز، مبابي، يامال)..." class="bg-black/50 border border-purple-400/30 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-gray-400 focus:outline-none focus:border-emerald-400 w-full sm:w-72">
-                </div>
-            </div>
-
-            <div id="players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         9. أحداث المنتخبات الوطنية في العالم (National Teams)
-         ========================================================= -->
-    <section id="national-teams" class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-6">
-                <span class="text-xs font-extrabold text-cyan-400">أرشيف المنتخبات الدولية</span>
-                <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">أبرز أحداث المنتخبات الوطنية في العالم</h2>
-                <p class="text-gray-300 text-xs sm:text-sm mt-1">أهم محطات كأس العالم FIFA 2026™ والتصفيات الدولية الجارية في موسم 2026/2027</p>
-            </div>
-
-            <div id="national-events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         9.5 مختبر الموسوعة الرياضية الضخمة ومولّد السجلات التقنية
-         ========================================================= -->
-    <section id="mega-vault-section" class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="rainbow-border rounded-3xl p-6 sm:p-8 border border-purple-400/35 shadow-2xl space-y-5">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div>
-                        <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-black">مختبر البيانات والموسوعة الضخمة • Z4 ENGINE</span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">توليد موسوعات وسجلات إحصائية وتقنية فورية</h2>
-                        <p class="text-xs sm:text-sm text-gray-200 mt-1 leading-relaxed max-w-3xl">
-                            يمكنك هنا توليد وتصدير سجلات إحصائية وتحليلية وتقنية موسّعة (حتى ملايين الكلمات الافتراضية/المصفوفات التحليلية للمحاكاة والاختبار دون إبطاء المتصفح) مع معاينة حية لأحدث تقارير التحليل الكروي.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap gap-2.5">
-                        <button onclick="generateMassiveRecords(50000)" class="px-4 py-2.5 rounded-2xl bg-gradient-to-l from-emerald-400 to-cyan-400 text-gray-950 font-black text-xs shadow-lg hover:brightness-110">
-                            ⚡ توليد 50,000 كلمة تحليلية
-                        </button>
-                        <button onclick="generateMassiveRecords(500000)" class="px-4 py-2.5 rounded-2xl bg-gradient-to-l from-purple-400 to-pink-500 text-white font-black text-xs shadow-lg hover:brightness-110">
-                            🚀 توليد 500,000 كلمة
-                        </button>
-                        <button onclick="simulateHundredMillionScale()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-l from-amber-400 to-rose-500 text-gray-950 font-black text-xs shadow-lg hover:brightness-110">
-                            🌌 محاكاة مقياس 100 مليون كلمة
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                    <div class="p-4 rounded-2xl bg-black/50 border border-white/10">
-                        <span class="text-gray-400 block">إجمالي الكلمات المولّدة في الجلسة</span>
-                        <span id="generated-words-count" class="text-xl sm:text-2xl font-black text-emerald-400 font-mono mt-1 block">0</span>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-black/50 border border-white/10">
-                        <span class="text-gray-400 block">المقياس التحليلي المحاكى (Scale)</span>
-                        <span id="simulated-scale-label" class="text-xl sm:text-2xl font-black text-cyan-300 font-mono mt-1 block">جاهز للتشغيل</span>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-between gap-2">
-                        <div>
-                            <span class="text-gray-400 block">تصدير السجل النصي</span>
-                            <span class="text-xs font-bold text-amber-300 mt-1 block">ملف نصي (.txt)</span>
-                        </div>
-                        <button onclick="downloadGeneratedArchive()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-black text-xs">
-                            ⬇️ تحميل
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-black/65 rounded-2xl p-4 border border-white/10">
-                    <div class="flex items-center justify-between text-[11px] text-gray-400 mb-2">
-                        <span>معاينة حية للتقارير والتحليلات التفصيلية:</span>
-                        <button onclick="clearGeneratedArchive()" class="text-rose-300 hover:text-rose-200 font-bold">مسح المعاينة</button>
-                    </div>
-                    <pre id="mega-preview-box" class="text-xs text-emerald-200 font-mono whitespace-pre-wrap max-h-60 overflow-y-auto leading-relaxed">اضغط على أحد أزرار التوليد أو المحاكاة أعلاه لعرض تقارير كرة القدم المفصّلة والتحليلات الإحصائية الضخمة...</pre>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- نافذة التفاصيل المنبثقة (Modal) -->
-    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="glass-panel rounded-3xl max-w-xl w-full p-6 sm:p-8 border border-cyan-400/35 shadow-2xl relative">
-            <button onclick="closeModal()" class="absolute top-5 left-5 w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-500/25 text-white hover:text-rose-300 font-bold flex items-center justify-center">
-                ✕
-            </button>
-            <div id="modal-body"></div>
-        </div>
+  <section class="hero">
+    <svg class="hero-art" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="0%" r="80%">
+          <stop offset="0%" stop-color="#eafff2" stop-opacity=".18"/>
+          <stop offset="100%" stop-color="#eafff2" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="800" height="300" fill="url(#glow)"/>
+      <g opacity=".5" stroke="#eafff2" stroke-width="1.5" fill="none">
+        <circle cx="690" cy="150" r="46"/>
+        <line x1="644" y1="150" x2="644" y2="150"/>
+        <path d="M 644 110 A 46 46 0 0 1 644 190" />
+      </g>
+      <g opacity=".22" fill="#eafff2">
+        <path d="M110 230 l30 -70 q6 -14 22 -14 h26 q16 0 22 14 l30 70 q6 14 -8 18 l-14 4 q-10 3 -16 -8 l-12 -24 h-30 l-12 24 q-6 11 -16 8 l-14 -4 q-14 -4 -8 -18 z"/>
+        <path d="M400 236 l28 -76 q6 -15 23 -15 h22 q17 0 23 15 l28 76 q5 13 -9 17 l-13 4 q-11 3 -17 -9 l-11 -23 h-28 l-11 23 q-6 12 -17 9 l-13 -4 q-14 -4 -9 -17 z"/>
+      </g>
+    </svg>
+    <div class="hero-content">
+      <div>
+        <span class="eyebrow">أبرز نتيجة في الجولة</span>
+        <h1>برينتفورد يذل مانشستر يونايتد برباعية في أولد ترافورد</h1>
+        <p>
+          فوز برينتفورد 4-0 على أرض مانشستر يونايتد كان أبرز مفاجآت الجولة في الدوري الإنجليزي الممتاز،
+          في وقت واصل فيه ليفربول انتصاراته الكبيرة بفوز 4-0 على نفس الخصم قبل أيام قليلة،
+          ليبقى من أبرز المرشحين للقب هذا الموسم.
+        </p>
+      </div>
+      <div class="hero-side">
+        <h3>آخر النتائج السريعة</h3>
+        <div class="mini-row"><span>ليدز يونايتد × كوفنتري</span><b>3-0</b></div>
+        <div class="mini-row"><span>مانشستر يونايتد × برينتفورد</span><b>0-4</b></div>
+        <div class="mini-row"><span>إبسويتش × أستون فيلا</span><b>2-2</b></div>
+        <div class="mini-row"><span>مالقة × أتلتيك بلباو</span><b>3-4</b></div>
+        <div class="mini-row"><span>إلتشي × أتلتيكو مدريد</span><b>2-3</b></div>
+      </div>
     </div>
+  </section>
 
-    <!-- إشعار التحديث الفوري (Toast) -->
-    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-cyan-500 text-gray-950 font-black text-xs sm:text-sm shadow-2xl">
-        ✅ تم تحديث جميع الأخبار والمباريات والإحصائيات بنجاح!
+  <p id="search-status"></p>
+  <div id="no-results">لا توجد نتائج مطابقة هنا. جرّب كلمة أخرى، أو <a id="web-search-link" href="#" target="_blank" rel="noopener">ابحث على الويب</a>.</div>
+
+  <section class="section" id="epl" data-section>
+    <div class="section-head">
+      <h2>الدوري الإنجليزي الممتاز</h2>
+      <span class="tag">آخر النتائج</span>
     </div>
-
-    <!-- =========================================================
-         10. التذييل وحسابات التواصل وحقوق النشر (Footer 2026/2027)
-         ========================================================= -->
-    <footer class="border-t border-white/15 bg-[#03040b] py-12 mt-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                <!-- شعار الموقع -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-purple-500 text-gray-950 font-black flex items-center justify-center text-base">Z4</div>
-                    <div>
-                        <span class="font-black text-xl text-white block">z4 soccer</span>
-                        <span class="text-xs text-gray-400">منصة كرة القدم العالمية والمباشرة</span>
-                    </div>
-                </div>
-
-                <!-- حسابات التواصل الاجتماعي -->
-                <div class="flex flex-wrap items-center justify-center gap-3">
-                    <a href="https://instagram.com/Z4hroo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-l from-pink-500/20 via-purple-500/20 to-amber-500/20 border border-pink-400/35 hover:border-pink-400 text-white text-xs sm:text-sm font-black transition-all">
-                        <span>📸 Instagram:</span>
-                        <span class="text-pink-300 font-mono" dir="ltr">Z4hroo</span>
-                    </a>
-                    <a href="https://tiktok.com/@lin.__.x7" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-l from-cyan-500/20 to-rose-500/20 border border-cyan-400/35 hover:border-cyan-400 text-white text-xs sm:text-sm font-black transition-all">
-                        <span>🎵 TikTok:</span>
-                        <span class="text-cyan-300 font-mono" dir="ltr">lin.__.x7</span>
-                    </a>
-                </div>
-
-                <!-- توقيع المنشئ -->
-                <div class="px-4 py-2 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-xs sm:text-sm font-black text-emerald-300">
-                    تمت انشاؤه بواسطة كنزي
-                </div>
-            </div>
-
-            <!-- حقوق النشر بالعربية والإنجليزية 2026/2027 -->
-            <div class="pt-6 border-t border-white/10 text-center space-y-1.5">
-                <p class="text-xs sm:text-sm font-extrabold text-gray-200">
-                    جميع الحقوق محفوظة 2026/2027 © z4 soccer
-                </p>
-                <p class="text-xs sm:text-sm font-bold text-cyan-300 tracking-wide" dir="ltr">
-                    All Rights Reserved 2026/2027 © z4 soccer
-                </p>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // =============================================================
-        // 0. الدخولية التفاعلية:
-        //    1) "مرحبا azou انت اول مجربي نسختنا الاولية للموقع ارجو الاستمتاع"
-        //    2) التحية بكل لغات العالم بتأثير effect fade وتأثير الكتابة
-        //    3) "تابع حسابات المحرر" ثم الدخول إلى الموقع
-        // =============================================================
-        const WORLD_GREETINGS = [
-            { text: 'مرحباً بك في عالم الكرة', sub: 'العربية • 1 / 12', dir: 'rtl' },
-            { text: 'Welcome to Football World', sub: 'English • 2 / 12', dir: 'ltr' },
-            { text: 'Bienvenue dans le Monde du Foot', sub: 'Français • 3 / 12', dir: 'ltr' },
-            { text: 'Bienvenido al Mundo del Fútbol', sub: 'Español • 4 / 12', dir: 'ltr' },
-            { text: 'Willkommen in der Fußballwelt', sub: 'Deutsch • 5 / 12', dir: 'ltr' },
-            { text: 'Benvenuti nel Mondo del Calcio', sub: 'Italiano • 6 / 12', dir: 'ltr' },
-            { text: 'Bem-vindo ao Futebol Mundial', sub: 'Português • 7 / 12', dir: 'ltr' },
-            { text: 'サッカーの世界へようこそ', sub: '日本語 (Japanese) • 8 / 12', dir: 'ltr' },
-            { text: '축구 세계에 오신 것을 환영합니다', sub: '한국어 (Korean) • 9 / 12', dir: 'ltr' },
-            { text: '欢迎来到足球世界', sub: '中文 (Chinese) • 10 / 12', dir: 'ltr' },
-            { text: 'Добро пожаловать в мир футбола', sub: 'Русский (Russian) • 11 / 12', dir: 'ltr' },
-            { text: 'Futbol Dünyasına Hoş Geldiniz', sub: 'Türkçe • 12 / 12', dir: 'ltr' }
-        ];
-
-        let fogIndex = 0;
-        let fogTimer = null;
-        let autoEnterTimer = null;
-        let typewriterTimer = null;
-
-        function clearIntroTimers() {
-            if (fogTimer) clearTimeout(fogTimer);
-            if (autoEnterTimer) clearTimeout(autoEnterTimer);
-            if (typewriterTimer) clearInterval(typewriterTimer);
-        }
-
-        function typewriteGreeting(el, fullText, isRtl) {
-            if (!el) return;
-            if (typewriterTimer) clearInterval(typewriterTimer);
-            el.textContent = '';
-            el.setAttribute('dir', isRtl ? 'rtl' : 'ltr');
-            let idx = 0;
-            // تأثير الكتابة يستغرق 5000ms (5 ثوانٍ) لكل تحية
-            const stepMs = Math.max(40, Math.floor(5000 / Math.max(1, fullText.length)));
-            typewriterTimer = setInterval(() => {
-                idx++;
-                el.textContent = fullText.slice(0, idx);
-                if (idx >= fullText.length) {
-                    clearInterval(typewriterTimer);
-                }
-            }, stepMs);
-        }
-
-        function playFogSequence() {
-            clearIntroTimers();
-            const screen = document.getElementById('fog-intro-screen');
-            const azouStage = document.getElementById('azou-welcome-stage');
-            const momentStage = document.getElementById('moment-3sec-stage');
-            const langsStage = document.getElementById('world-languages-stage');
-            const followStage = document.getElementById('editor-follow-stage');
-            if (!screen || !azouStage || !langsStage || !followStage) return;
-
-            screen.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
-            azouStage.classList.remove('hidden');
-            if (momentStage) momentStage.classList.add('hidden');
-            langsStage.classList.add('hidden');
-            followStage.classList.add('hidden');
-
-            // إعادة تشغيل effect fade لرسالة azou
-            azouStage.classList.remove('effect-fade');
-            void azouStage.offsetWidth;
-            azouStage.classList.add('effect-fade');
-
-            fogIndex = 0;
-            fogTimer = setTimeout(() => {
-                azouStage.classList.add('hidden');
-                if (momentStage) {
-                    momentStage.classList.remove('hidden');
-                    momentStage.classList.remove('effect-fade');
-                    void momentStage.offsetWidth;
-                    momentStage.classList.add('effect-fade');
-                }
-                fogTimer = setTimeout(() => {
-                    if (momentStage) momentStage.classList.add('hidden');
-                    langsStage.classList.remove('hidden');
-                    runWorldLanguageStep();
-                }, 3000);
-            }, 5000);
-        }
-
-        function runWorldLanguageStep() {
-            const langsStage = document.getElementById('world-languages-stage');
-            const textEl = document.getElementById('fog-greeting-text');
-            const subEl = document.getElementById('fog-greeting-sub');
-            if (!langsStage || !textEl || !subEl) return;
-
-            if (fogIndex >= WORLD_GREETINGS.length) {
-                langsStage.classList.add('hidden');
-                showEditorFollowStage();
-                return;
-            }
-
-            const current = WORLD_GREETINGS[fogIndex];
-            subEl.textContent = current.sub;
-
-            textEl.classList.remove('effect-fade');
-            void textEl.offsetWidth;
-            textEl.classList.add('effect-fade');
-            typewriteGreeting(textEl, current.text, current.dir === 'rtl');
-
-            fogIndex++;
-            fogTimer = setTimeout(runWorldLanguageStep, 5000);
-        }
-
-        function showEditorFollowStage() {
-            const followStage = document.getElementById('editor-follow-stage');
-            const countdownEl = document.getElementById('auto-enter-countdown');
-            if (!followStage) return;
-
-            followStage.classList.remove('hidden');
-            followStage.classList.remove('effect-fade');
-            void followStage.offsetWidth;
-            followStage.classList.add('effect-fade');
-
-            let secondsLeft = 5;
-            if (countdownEl) countdownEl.textContent = `حسابات المحرر • الانتقال خلال ${secondsLeft} ثوانٍ...`;
-
-            const interval = setInterval(() => {
-                secondsLeft--;
-                if (countdownEl && secondsLeft > 0) {
-                    countdownEl.textContent = `حسابات المحرر • الانتقال خلال ${secondsLeft} ثوانٍ...`;
-                }
-                if (secondsLeft <= 0) {
-                    clearInterval(interval);
-                }
-            }, 1000);
-
-            autoEnterTimer = setTimeout(() => {
-                clearInterval(interval);
-                finishFogIntro();
-            }, 5000);
-        }
-
-        function finishFogIntro() {
-            clearIntroTimers();
-            const screen = document.getElementById('fog-intro-screen');
-            if (screen) {
-                screen.classList.add('opacity-0', 'pointer-events-none', 'transition-opacity', 'duration-500');
-                setTimeout(() => screen.classList.add('hidden'), 500);
-            }
-        }
-
-        function replayIntroSequence() {
-            playFogSequence();
-        }
-
-        function quickSearchTerm(term) {
-            const input = document.getElementById('universal-search-input');
-            if (input) {
-                input.value = term;
-                runUniversalSearch();
-            }
-        }
-
-        // =============================================================
-        // 1. نظام الترحيب وتخصيص المفضلات (Onboarding Wizard)
-        // =============================================================
-        let currentWizardStep = 0;
-        const userPreferences = {
-            clubs: [],
-            players: [],
-            nationalTeam: 'المنتخب الجزائري 🇩🇿',
-            leagues: []
-        };
-
-        const WIZARD_OPTIONS = {
-            clubs: ['مولودية الجزائر 🇩🇿', 'شبيبة القبائل 🇩🇿', 'شباب بلوزداد 🇩🇿', 'ريال مدريد 🇪🇸', 'برشلونة 🇪🇸', 'مانشستر سيتي 🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'ليفربول 🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'أرسنال 🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'باريس سان جيرمان 🇫🇷', 'إنتر ميلان 🇮🇹'],
-            players: ['رياض محرز 🇩🇿', 'محمد أمين عمورة 🇩🇿', 'ريان آيت نوري 🇩🇿', 'كريستيانو رونالدو 🇵🇹', 'ليونيل ميسي 🇦🇷', 'كيليان مبابي 🇫🇷', 'لامين يامال 🇪🇸', 'إيرلينغ هالاند 🇳🇴', 'فينيسيوس جونيور 🇧🇷', 'محمد صلاح 🇪🇬'],
-            nationalTeams: ['المنتخب الجزائري 🇩🇿', 'المنتخب المغربي 🇲🇦', 'المنتخب المصري 🇪🇬', 'المنتخب التونسي 🇹🇳', 'منتخب إسبانيا 🇪🇸', 'منتخب الأرجنتين 🇦🇷', 'منتخب فرنسا 🇫🇷', 'منتخب البرازيل 🇧🇷'],
-            leagues: ['الدوري الجزائري المحترف 🇩🇿', 'الدوري الإنجليزي الممتاز 🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'الدوري الإسباني (الليغا) 🇪🇸', 'دوري أبطال أوروبا 🏆', 'الدوري الإيطالي 🇮🇹', 'الدوري الألماني 🇩🇪', 'دوري روشن السعودي 🇸🇦']
-        };
-
-        function toggleOption(category, item, btn) {
-            if (category === 'nationalTeam') {
-                userPreferences.nationalTeam = item;
-                renderWizardStep();
-                return;
-            }
-            const arr = userPreferences[category];
-            const index = arr.indexOf(item);
-            if (index > -1) {
-                arr.splice(index, 1);
-            } else {
-                arr.push(item);
-            }
-            renderWizardStep();
-        }
-
-        function renderWizardStep() {
-            const indicator = document.getElementById('step-indicator');
-            const content = document.getElementById('wizard-content');
-
-            if (currentWizardStep === 0) {
-                indicator.textContent = 'الخطوة 1 من 6 • الترحيب الأولي';
-                content.innerHTML = `
-                    <div class="text-center space-y-4 my-auto py-4">
-                        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-purple-500 text-gray-950 font-black text-2xl flex items-center justify-center shadow-xl">
-                            Z4
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white">أهلاً بك في عالم <span class="text-emerald-400">z4 soccer</span>!</h2>
-                        <p class="text-gray-300 text-sm leading-relaxed max-w-lg mx-auto">
-                            قبل أن نعرض لك أحدث الأخبار والمباريات والإحصائيات الحية، دعنا نخصّص تجربتك عبر 4 أسئلة سريعة وخفيفة (ويمكنك تجاوزها في أي لحظة).
-                        </p>
-                    </div>
-                    <div class="flex justify-end pt-4">
-                        <button onclick="nextWizardStep()" class="px-6 py-3 rounded-2xl bg-gradient-to-l from-emerald-400 to-cyan-400 text-gray-950 font-black text-sm shadow-lg hover:brightness-110">
-                            ابدأ التخصيص السريع ←
-                        </button>
-                    </div>
-                `;
-            } else if (currentWizardStep === 1) {
-                indicator.textContent = 'الخطوة 2 من 6 • الأندية المفضلة';
-                content.innerHTML = `
-                    <div class="space-y-4">
-                        <h3 class="text-xl sm:text-2xl font-black text-white">⚽ ما هي الأندية التي تفضلها؟</h3>
-                        <p class="text-xs text-gray-400">اختر ناديًا واحدًا أو أكثر لتمييز أخباره ومبارياته:</p>
-                        <div class="flex flex-wrap gap-2.5">
-                            ${WIZARD_OPTIONS.clubs.map(club => {
-                                const selected = userPreferences.clubs.includes(club);
-                                return `<button onclick="toggleOption('clubs', '${club}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${selected ? 'bg-emerald-500 text-gray-950 border-emerald-400 shadow-md' : 'bg-white/5 text-gray-200 border-white/15 hover:bg-white/10'}">${selected ? '✓ ' : ''}${club}</button>`;
-                            }).join('')}
-                        </div>
-                    </div>
-                    <div class="flex justify-between pt-6">
-                        <button onclick="prevWizardStep()" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-gray-300">→ السابق</button>
-                        <button onclick="nextWizardStep()" class="px-6 py-2.5 rounded-xl bg-gradient-to-l from-emerald-400 to-cyan-400 text-gray-950 font-black text-xs">التالي ←</button>
-                    </div>
-                `;
-            } else if (currentWizardStep === 2) {
-                indicator.textContent = 'الخطوة 3 من 6 • اللاعبون المشهورون';
-                content.innerHTML = `
-                    <div class="space-y-4">
-                        <h3 class="text-xl sm:text-2xl font-black text-white">👑 من هم اللاعبون المفضلون لديك؟</h3>
-                        <p class="text-xs text-gray-400">اختر نجومك المفضلين لمتابعة أرقامهم وأخبارهم:</p>
-                        <div class="flex flex-wrap gap-2.5">
-                            ${WIZARD_OPTIONS.players.map(pl => {
-                                const selected = userPreferences.players.includes(pl);
-                                return `<button onclick="toggleOption('players', '${pl}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${selected ? 'bg-purple-500 text-white border-purple-400 shadow-md' : 'bg-white/5 text-gray-200 border-white/15 hover:bg-white/10'}">${selected ? '✓ ' : ''}${pl}</button>`;
-                            }).join('')}
-                        </div>
-                    </div>
-                    <div class="flex justify-between pt-6">
-                        <button onclick="prevWizardStep()" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-gray-300">→ السابق</button>
-                        <button onclick="nextWizardStep()" class="px-6 py-2.5 rounded-xl bg-gradient-to-l from-emerald-400 to-cyan-400 text-gray-950 font-black text-xs">التالي ←</button>
-                    </div>
-                `;
-            } else if (currentWizardStep === 3) {
-                indicator.textContent = 'الخطوة 4 من 6 • منتخبك المفضل';
-                content.innerHTML = `
-                    <div class="space-y-4">
-                        <h3 class="text-xl sm:text-2xl font-black text-white">🌍 ما هو منتخبك الوطني المفضل؟</h3>
-                        <p class="text-xs text-gray-400">اختر منتخبك لمتابعة آخر مستجداته وتصفياته:</p>
-                        <div class="flex flex-wrap gap-2.5">
-                            ${WIZARD_OPTIONS.nationalTeams.map(nt => {
-                                const selected = userPreferences.nationalTeam === nt;
-                                return `<button onclick="toggleOption('nationalTeam', '${nt}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${selected ? 'bg-amber-400 text-gray-950 border-amber-300 shadow-md' : 'bg-white/5 text-gray-200 border-white/15 hover:bg-white/10'}">${selected ? '★ ' : ''}${nt}</button>`;
-                            }).join('')}
-                        </div>
-                    </div>
-                    <div class="flex justify-between pt-6">
-                        <button onclick="prevWizardStep()" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-gray-300">→ السابق</button>
-                        <button onclick="nextWizardStep()" class="px-6 py-2.5 rounded-xl bg-gradient-to-l from-emerald-400 to-cyan-400 text-gray-950 font-black text-xs">التالي ←</button>
-                    </div>
-                `;
-            } else if (currentWizardStep === 4) {
-                indicator.textContent = 'الخطوة 5 من 6 • الدوريات المفضلة';
-                content.innerHTML = `
-                    <div class="space-y-4">
-                        <h3 class="text-xl sm:text-2xl font-black text-white">🏆 أي الدوريات تحب متابعتها؟</h3>
-                        <p class="text-xs text-gray-400">تشمل الدوري الجزائري المحترف وأقوى الدوريات الأوروبية والعالمية:</p>
-                        <div class="flex flex-wrap gap-2.5">
-                            ${WIZARD_OPTIONS.leagues.map(lg => {
-                                const selected = userPreferences.leagues.includes(lg);
-                                return `<button onclick="toggleOption('leagues', '${lg}')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${selected ? 'bg-cyan-400 text-gray-950 border-cyan-300 shadow-md' : 'bg-white/5 text-gray-200 border-white/15 hover:bg-white/10'}">${selected ? '✓ ' : ''}${lg}</button>`;
-                            }).join('')}
-                        </div>
-                    </div>
-                    <div class="flex justify-between pt-6">
-                        <button onclick="prevWizardStep()" class="px-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-gray-300">→ السابق</button>
-                        <button onclick="skipToMultilingualWelcome()" class="px-6 py-2.5 rounded-xl bg-gradient-to-l from-emerald-400 via-cyan-400 to-purple-500 text-gray-950 font-black text-xs shadow-lg">إنهاء والمتابعة ←</button>
-                    </div>
-                `;
-            } else if (currentWizardStep === 5) {
-                // شاشة الترحيب بأربع لغات (العربية، الإنجليزية، الفرنسية، الإسبانية)
-                indicator.textContent = 'الخطوة 6 من 6 • بوابة الدخول العالمية';
-                content.innerHTML = `
-                    <div class="text-center space-y-5 my-auto py-3">
-                        <div class="grid grid-cols-2 gap-3">
-                            <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/35">
-                                <span class="text-xs text-emerald-300 block">العربية</span>
-                                <span class="text-xl sm:text-2xl font-black text-white">أهلاً وسهلاً بك</span>
-                            </div>
-                            <div class="p-3.5 rounded-2xl bg-cyan-500/15 border border-cyan-400/35" dir="ltr">
-                                <span class="text-xs text-cyan-300 block">English</span>
-                                <span class="text-xl sm:text-2xl font-black text-white">WELCOME</span>
-                            </div>
-                            <div class="p-3.5 rounded-2xl bg-purple-500/15 border border-purple-400/35" dir="ltr">
-                                <span class="text-xs text-purple-300 block">Français</span>
-                                <span class="text-xl sm:text-2xl font-black text-white">BIENVENUE</span>
-                            </div>
-                            <div class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/35" dir="ltr">
-                                <span class="text-xs text-amber-300 block">Español</span>
-                                <span class="text-xl sm:text-2xl font-black text-white">BIENVENIDO</span>
-                            </div>
-                        </div>
-
-                        <p class="text-xs sm:text-sm text-gray-300">
-                            تم تجهيز منصة <strong class="text-emerald-400">z4 soccer</strong> بأحدث الأخبار والمباريات والإحصائيات الحية!
-                        </p>
-
-                        <button onclick="enterMainSite()" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-emerald-400 via-cyan-400 to-purple-500 text-gray-950 font-black text-sm sm:text-base shadow-xl hover:brightness-110 transition-all">
-                            🚀 ابدأ استعراض المعلومات والأخبار الآن
-                        </button>
-                    </div>
-                `;
-            }
-        }
-
-        function nextWizardStep() {
-            currentWizardStep++;
-            renderWizardStep();
-        }
-
-        function prevWizardStep() {
-            if (currentWizardStep > 0) currentWizardStep--;
-            renderWizardStep();
-        }
-
-        function skipToMultilingualWelcome() {
-            currentWizardStep = 5;
-            renderWizardStep();
-        }
-
-        function enterMainSite() {
-            document.getElementById('onboarding-overlay').classList.add('hidden');
-            updateUserPrefsBar();
-        }
-
-        function reopenWizard() {
-            currentWizardStep = 1;
-            renderWizardStep();
-            document.getElementById('onboarding-overlay').classList.remove('hidden');
-        }
-
-        function updateUserPrefsBar() {
-            const bar = document.getElementById('user-prefs-bar');
-            const tags = [];
-            if (userPreferences.nationalTeam) {
-                tags.push(`<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">منتخبك: ${userPreferences.nationalTeam}</span>`);
-            }
-            if (userPreferences.clubs.length > 0) {
-                tags.push(`<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">أنديتك: ${userPreferences.clubs.slice(0, 2).join('، ')}</span>`);
-            }
-            if (userPreferences.leagues.length > 0) {
-                tags.push(`<span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">الدوريات: ${userPreferences.leagues.slice(0, 2).join('، ')}</span>`);
-            }
-            if (tags.length > 0) {
-                bar.innerHTML = tags.join('');
-            }
-        }
-
-        // =============================================================
-        // 2. بيانات أخبار المنتخب الجزائري والدوري الجزائري (2026/2027)
-        // =============================================================
-        const ALGERIA_NEWS = [
-            {
-                badge: '🇩🇿 المنتخب الجزائري الأول وفئات الفيفا',
-                color: 'emerald',
-                title: 'تأهل منتخب الجزائر تحت 17 سنة إلى دور الـ32 في مونديال قطر 2026 وتواصل تحضيرات المنتخبات الوطنية',
-                time: 'محدّث اليوم • 28 نوفمبر 2026',
-                details: 'حقق منتخب الجزائر لأقل من 17 عامًا فوزًا مهمًا (1-0) على جمهورية الدومينيكان في الدوحة ليحجز بطاقة العبور إلى دور الـ32 في كأس العالم تحت 17 سنة 2026، بالتوازي مع متابعة المنتخب الأول وتحضير المنتخبات الوطنية للاستحقاقات القارية المقبلة.'
-            },
-            {
-                badge: '🏆 الرابطة المحترفة الأولى موبيليس',
-                color: 'cyan',
-                title: 'متابعة جدول ومنافسات الرابطة المحترفة الأولى الجزائرية لموسم 2026/2027 بمشاركة أبرز الأندية',
-                time: 'موسم 2026/2027',
-                details: 'تواصل أندية مولودية الجزائر، شبيبة القبائل، شباب بلوزداد، اتحاد الجزائر، شباب قسنطينة، ووفاق سطيف صراعها في الرابطة المحترفة الأولى الجزائرية وسط متابعة جماهيرية وإعلامية واسعة.'
-            },
-            {
-                badge: '🌟 محترفو الجزائر في أوروبا',
-                color: 'purple',
-                title: 'تألق لافت لعمورة وآيت نوري وبوعدي في الدوريات الأوروبية الكبرى ودوري الأبطال',
-                time: 'تقرير المحترفين • نوفمبر 2026',
-                details: 'يواصل اللاعبون الجزائريون خطف الأضواء في الملاعب الأوروبية؛ حيث يبرز محمد أمين عمورة بسرعته وأهدافه في البوندسليغا، إلى جانب الحضور القوي لريان آيت نوري وأيوب بوعدي في المنافسات القارية والدوريات الكبرى.'
-            }
-        ];
-
-        // =============================================================
-        // 3. إحصائيات المباراة الجارية الآن (إيبسويتش تاون 2 - 2 أستون فيلا • د 79)
-        // =============================================================
-        const LIVE_MATCH_STATS = [
-            { label: 'الاستحواذ على الكرة', home: 34, away: 66, unit: '%' },
-            { label: 'إجمالي التسديدات', home: 9, away: 15, unit: '' },
-            { label: 'التسديدات على المرمى', home: 4, away: 8, unit: '' },
-            { label: 'التمريرات الصحيحة', home: 209, away: 439, unit: '' },
-            { label: 'دقة التمرير', home: 83, away: 90, unit: '%' },
-            { label: 'الركنيات', home: 3, away: 7, unit: '' },
-            { label: 'تصديات الحارس', home: 6, away: 2, unit: '' }
-        ];
-
-        // =============================================================
-        // 3.5 قاعدة بيانات شاملة للبحث الفوري (أندية، منتخبات، لاعبين، دوريات)
-        // =============================================================
-        const UNIVERSAL_ENTITIES = [
-            { type: 'منتخب', name: 'المنتخب الجزائري (محاربو الصحراء)', country: 'الجزائر', summary: 'تأهل منتخب الجزائر تحت 17 سنة إلى دور الـ32 في مونديال قطر 2026 بعد الفوز 1-0 على الدومينيكان، ويواصل المنتخب الأول تحضيراته القارية والدولية لموسم 2026/2027.' },
-            { type: 'نادي', name: 'مولودية الجزائر (MC Alger)', country: 'الجزائر • الرابطة 1', summary: 'أحد أعرق الأندية الجزائرية وصاحب قاعدة جماهيرية ضخمة، ينافس بقوة على الألقاب المحلية والقارية في موسم 2026/2027.' },
-            { type: 'نادي', name: 'شبيبة القبائل (JS Kabylie)', country: 'الجزائر • الرابطة 1', summary: 'عملاق الكرة القبائلية وصاحب التاريخ القاري الحافل، يخوض منافسات الرابطة المحترفة الأولى على ملعب حسين آيت أحمد.' },
-            { type: 'نادي', name: 'شباب بلوزداد (CR Belouizdad)', country: 'الجزائر • الرابطة 1', summary: 'من أبرز أندية العاصمة الجزائرية في السنوات الأخيرة، يواصل المنافسة في صدارة الكرة الجزائرية.' },
-            { type: 'دوري', name: 'الرابطة المحترفة الأولى الجزائرية', country: 'الجزائر • 2026/2027', summary: 'البطولة الوطنية الاحترافية الأولى في الجزائر وتضم نخبة الأندية الجزائرية بملاعب حديثة وأجواء جماهيرية مميزة.' },
-            { type: 'نادي', name: 'ريال مدريد (Real Madrid)', country: 'إسبانيا • الليغا', summary: 'نادي القرن وصاحب الرقم القياسي في دوري أبطال أوروبا؛ حقق فوزًا عريضًا (5-1) أمام بي إس في آيندهوفن ويواصل المنافسة في الليغا.' },
-            { type: 'نادي', name: 'مانشستر سيتي (Manchester City)', country: 'إنجلترا • البريميرليغ', summary: 'من أقوى فرق الدوري الإنجليزي الممتاز ودوري أبطال أوروبا، يستعد لقمة أرسنال بعد تعادله الأوروبي 2-2 أمام نابولي.' },
-            { type: 'نادي', name: 'النصر السعودي (Al Nassr)', country: 'السعودية • دوري روشن', summary: 'حقق فوزًا خارج الديار أمام الحزم (1-0) في دوري روشن السعودي يوم 28 نوفمبر 2026 ويخطط لتعزيز صفوفه في ميركاتو يناير 2027.' },
-            { type: 'نادي', name: 'الهلال السعودي (Al Hilal)', country: 'السعودية • دوري روشن', summary: 'حقق فوزًا مهمًا على الاتفاق (3-1) في دوري روشن السعودي يوم 28 نوفمبر 2026 وسط متابعة كبيرة لملفات لاعبيه.' },
-            { type: 'لاعب', name: 'كيليان مبابي (Kylian Mbappé)', country: 'فرنسا • ريال مدريد', summary: 'نجم هجوم ريال مدريد وقائد منتخب فرنسا، من أعلى اللاعبين دخلًا وثروة في العالم وفق تقارير 2026.' },
-            { type: 'لاعب', name: 'لامين يامال (Lamine Yamal)', country: 'إسبانيا • برشلونة', summary: 'أحد أبرز المواهب العالمية المتوجة بكأس العالم 2026 مع إسبانيا ومن أعلى اللاعبين الشباب قيمةً سوقية ودخلًا.' },
-            { type: 'لاعب', name: 'رياض محرز (Riyad Mahrez)', country: 'الجزائر • الأهلي السعودي', summary: 'قائد المنتخب الجزائري وأحد أبرز نجوم الكرة العربية والإفريقية، متوج بدوري أبطال أوروبا وكأس أمم إفريقيا 2019.' },
-            { type: 'دوري', name: 'الدوري الإنجليزي الممتاز (Premier League)', country: 'إنجلترا • 2026–27', summary: 'يشهد الجولة 12 يوم 28 نوفمبر 2026 بنتائج بارزة مثل فوز برينتفورد 4-0 على مانشستر يونايتد وفوز ليدز 3-0 على كوفنتري ومواجهة إيبسويتش وأستون فيلا.' },
-            { type: 'دوري', name: 'دوري أبطال أوروبا (UEFA Champions League)', country: 'أوروبا • 2026/2027', summary: 'أقوى بطولة أندية في العالم وتشهد منافسات محتدمة في مرحلة الدوري بمشاركة نخبة الأندية الأوروبية.' }
-        ];
-
-        function runUniversalSearch() {
-            const box = document.getElementById('universal-search-results');
-            const inputVal = (document.getElementById('universal-search-input')?.value || '').trim().toLowerCase();
-            const typeVal = document.getElementById('universal-type-filter')?.value || 'all';
-            if (!box) return;
-
-            const matches = UNIVERSAL_ENTITIES.filter(item => {
-                const matchesType = typeVal === 'all' || item.type === typeVal;
-                const matchesQuery = !inputVal ||
-                    item.name.toLowerCase().includes(inputVal) ||
-                    item.country.toLowerCase().includes(inputVal) ||
-                    item.summary.toLowerCase().includes(inputVal);
-                return matchesType && matchesQuery;
-            });
-
-            if (matches.length === 0) {
-                box.innerHTML = `
-                    <div class="col-span-full glass-panel rounded-2xl p-5 border border-amber-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h4 class="text-sm font-black text-amber-300">نتائج بحث فورية مخصصة عن: "${inputVal}"</h4>
-                            <p class="text-xs text-gray-200 mt-1">يمكنك توليد ملف موسوعي شامل وتفصيلي عن "${inputVal}" في عالم كرة القدم بضغطة واحدة!</p>
-                        </div>
-                        <button onclick="generateCustomEntityReport('${inputVal.replace(/'/g, '')}')" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-emerald-400 via-cyan-400 to-purple-500 text-gray-950 font-black text-xs whitespace-nowrap">
-                            ⚡ توليد موسوعة كاملة عن "${inputVal}"
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            box.innerHTML = matches.map(item => `
-                <div class="card-hover glass-panel rounded-2xl p-5 border border-white/10 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-black">${item.type}</span>
-                            <span class="text-[11px] text-gray-400">${item.country}</span>
-                        </div>
-                        <h3 class="text-base font-black text-white mb-2">${item.name}</h3>
-                        <p class="text-xs text-gray-300 leading-relaxed">${item.summary}</p>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-white/10 flex justify-end">
-                        <button onclick="generateCustomEntityReport('${item.name.replace(/'/g, '')}')" class="text-xs font-extrabold text-cyan-300 hover:text-emerald-300">
-                            توليد ملف تحليلي موسّع ←
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function generateCustomEntityReport(entityName) {
-            const safeName = entityName || 'كيان كروي عالمي';
-            const report = [
-                `=== موسوعة Z4 SOCCER الفورية للكيان: ${safeName} ===`,
-                `• تاريخ التقرير: 28 نوفمبر 2026 (موسم 2026/2027)`,
-                `• المحور التحليلي: قراءة شاملة للأداء الفني، النتائج الأخيرة، الجاهزية البدنية، القيمة السوقية، والتأثير الجماهيري والإعلامي لـ (${safeName}).`,
-                `• التكامل مع شبكة البيانات: مرتبط بمحرك البحث الفوري والموسوعة الضخمة للتصدير والتحليل.`
-            ].join('\n');
-
-            generatedArchiveText = report;
-            totalGeneratedWords += 1500;
-            document.getElementById('generated-words-count').textContent = totalGeneratedWords.toLocaleString() + ' كلمة';
-            document.getElementById('simulated-scale-label').textContent = 'تقرير كيان مخصص';
-            document.getElementById('mega-preview-box').textContent = report;
-            openMegaVaultModal();
-        }
-
-        // =============================================================
-        // 4. بيانات المباريات القادمة والمنتهية (تشمل الدوري الجزائري والأوروبي)
-        // =============================================================
-        const MATCHES_DATA = [
-            {
-                id: 'dz1',
-                status: 'upcoming',
-                league: 'الدوري الجزائري المحترف',
-                date: 'الأحد 29 نوفمبر 2026 • 19:00',
-                stadium: 'ملعب علي عمار (الديار) - الجزائر',
-                home: 'مولودية الجزائر',
-                away: 'شبيبة القبائل',
-                homeLogo: 'https://placehold.co/64x64/059669/ffffff?text=MCA',
-                awayLogo: 'https://placehold.co/64x64/eab308/000000?text=JSK',
-                statsPreview: { homeWin: '46%', draw: '28%', awayWin: '26%' }
-            },
-            {
-                id: 'dz2',
-                status: 'upcoming',
-                league: 'الدوري الجزائري المحترف',
-                date: 'الأحد 29 نوفمبر 2026 • 18:00',
-                stadium: 'ملعب نيلسون مانديلا - براقي',
-                home: 'شباب بلوزداد',
-                away: 'اتحاد الجزائر',
-                homeLogo: 'https://placehold.co/64x64/dc2626/ffffff?text=CRB',
-                awayLogo: 'https://placehold.co/64x64/111827/ef4444?text=USMA',
-                statsPreview: { homeWin: '42%', draw: '30%', awayWin: '28%' }
-            },
-            {
-                id: 'm1',
-                status: 'upcoming',
-                league: 'الدوري الإنجليزي الممتاز',
-                date: 'الأحد 29 نوفمبر 2026 • 17:30',
-                stadium: 'ملعب الإمارات - لندن',
-                home: 'نادي أرسنال',
-                away: 'مانشستر سيتي',
-                homeLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/4us2nCgl6kgZc0t3hpW75Q_500x500.png',
-                awayLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/z44l-a0W1v5FmgPnemV6Xw_500x500.png',
-                statsPreview: { homeWin: '41%', draw: '27%', awayWin: '32%' }
-            },
-            {
-                id: 'm2',
-                status: 'upcoming',
-                league: 'الدوري الإنجليزي الممتاز',
-                date: 'الأحد 29 نوفمبر 2026 • 13:00',
-                stadium: 'ملعب هيل ديكنسون - ليفربول',
-                home: 'نادي إيفرتون',
-                away: 'نادي ليفربول',
-                homeLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/C3J47ea36cMBc4XPbp9aaA_500x500.png',
-                awayLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/nGfV05dipbAc7zzojivKew_500x500.png',
-                statsPreview: { homeWin: '22%', draw: '24%', awayWin: '54%' }
-            },
-            {
-                id: 'm3',
-                status: 'upcoming',
-                league: 'الدوري الإسباني',
-                date: 'السبت 28 نوفمبر 2026 • 21:00',
-                stadium: 'سانتياغو برنابيو - مدريد',
-                home: 'ريال مدريد',
-                away: 'ديبورتيفو ألافيس',
-                homeLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Th4fAVAZeCJWRcKoLW7koA_500x500.png',
-                awayLogo: 'https://placehold.co/64x64/1e3a8a/ffffff?text=ALA',
-                statsPreview: { homeWin: '78%', draw: '14%', awayWin: '8%' }
-            },
-            {
-                id: 'm4',
-                status: 'upcoming',
-                league: 'الدوري الإسباني',
-                date: 'الأحد 29 نوفمبر 2026 • 16:15',
-                stadium: 'ملعب ريازور - لاكورونيا',
-                home: 'ديبورتيفو لاكورونيا',
-                away: 'نادي برشلونة',
-                homeLogo: 'https://placehold.co/64x64/1d4ed8/ffffff?text=DEP',
-                awayLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/paYnEE8hcrP96neHRNofhQ_500x500.png',
-                statsPreview: { homeWin: '18%', draw: '21%', awayWin: '61%' }
-            },
-            {
-                id: 'm5',
-                status: 'upcoming',
-                league: 'الدوري الإيطالي والألماني',
-                date: 'الأحد 29 نوفمبر 2026 • 18:30',
-                stadium: 'سيغنال إيدونا بارك - دورتموند',
-                home: 'بوروسيا دورتموند',
-                away: 'باير ليفركوزن',
-                homeLogo: 'https://placehold.co/64x64/eab308/000000?text=BVB',
-                awayLogo: 'https://placehold.co/64x64/dc2626/ffffff?text=B04',
-                statsPreview: { homeWin: '44%', draw: '26%', awayWin: '30%' }
-            },
-            // نتائج منتهية
-            {
-                id: 'f1',
-                status: 'finished',
-                league: 'الدوري الإنجليزي الممتاز',
-                date: 'اليوم 28 نوفمبر 2026 • انتهت',
-                stadium: 'ملعب أولد ترافورد',
-                home: 'مانشستر يونايتد',
-                away: 'نادي برينتفورد',
-                homeScore: 0,
-                awayScore: 4,
-                homeLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/udQ6ns69PctCv143h-GeYw_500x500.png',
-                awayLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/QOUce0WQBYqnkSmN6_TxGA_500x500.png',
-                summary: 'انتصار تاريخي لبرينتفورد برباعية نظيفة في أولد ترافورد ضمن الجولة 12.'
-            },
-            {
-                id: 'f2',
-                status: 'finished',
-                league: 'دوري أبطال أوروبا',
-                date: '24 نوفمبر 2026 • انتهت',
-                stadium: 'سانتياغو برنابيو',
-                home: 'ريال مدريد',
-                away: 'بي إس في آيندهوفن',
-                homeScore: 5,
-                awayScore: 1,
-                homeLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/Th4fAVAZeCJWRcKoLW7koA_500x500.png',
-                awayLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/FylTPR72JXIGFzqwQocSAQ_500x500.png',
-                summary: 'ثنائية كيليان مبابي وأهداف فالفيردي وبيلينغهام وفينيسيوس تمنح الملكي خماسية ساحقة.'
-            },
-            {
-                id: 'f3',
-                status: 'finished',
-                league: 'دوري أبطال أوروبا',
-                date: '24 نوفمبر 2026 • انتهت',
-                stadium: 'ملعب الاتحاد - مانشستر',
-                home: 'مانشستر سيتي',
-                away: 'نادي نابولي',
-                homeScore: 2,
-                awayScore: 2,
-                homeLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/z44l-a0W1v5FmgPnemV6Xw_500x500.png',
-                awayLogo: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/ueX_32AIja-hLmJSHpUuFg_500x500.png',
-                summary: 'تعادل مثير شهد أهداف راسموس هويلوند ونوا لانج لنابولي، وأيوب بوعدي وريان شرقي للسيتي.'
-            }
-        ];
-
-        // =============================================================
-        // 5. أحدث أخبار كرة القدم العالمية والانتقالات (Global News)
-        // =============================================================
-        const GLOBAL_NEWS = [
-            {
-                category: '🏆 دوري أبطال أوروبا 2026/2027',
-                tagColor: 'bg-cyan-500/20 text-cyan-300',
-                title: 'صراع الصدارة يشتعل في مرحلة الدوري الأوروبي بعد خماسية ريال مدريد وتعادل السيتي ونابولي',
-                body: 'شهدت الجولة الخامسة من دوري أبطال أوروبا عروضًا هجومية غزيرة، حيث انفرد ريال مدريد بصدارة الترتيب الهجومي، بينما خطف نابولي نقطة ثمينة من ملعب الاتحاد.'
-            },
-            {
-                category: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 البريميرليغ • الجولة 12',
-                tagColor: 'bg-rose-500/20 text-rose-300',
-                title: 'زلزال في أولد ترافورد: برينتفورد يسقط مانشستر يونايتد برباعية، والأنظار تتجه لقمة أرسنال والسيتي',
-                body: 'أربكت خسارة مانشستر يونايتد القاسية حسابات المربع الذهبي، قبل المواجهة المرتقبة غدًا الأحد على ملعب الإمارات بين أرسنال ومانشستر سيتي.'
-            },
-            {
-                category: '💰 تقارير الانتقالات والقيم السوقية',
-                tagColor: 'bg-amber-500/20 text-amber-300',
-                title: 'لامين يامال وبيلينغهام يتصدران قائمة أغلى اللاعبين الشباب قيمةً سوقية في العالم لموسم 2026/2027',
-                body: 'بعد تتويج يامال بكأس العالم 2026 مع إسبانيا وتألق بيلينغهام مع إنجلترا وريال مدريد، تجاوزت القيمة السوقية لكل منهما حاجز 200 مليون يورو.'
-            }
-        ];
-
-        // =============================================================
-        // 6. بيانات اللاعبين المشهورين وأعمارهم وثرواتهم (Forbes 2026)
-        // =============================================================
-        const PLAYERS_DATA = [
-            {
-                name: 'رياض محرز',
-                country: '🇩🇿 الجزائر',
-                club: 'الأهلي السعودي',
-                age: '35 عامًا (مواليد فبراير 1991)',
-                netWorth: '72 مليون دولار',
-                annualIncome: '52 مليون دولار سنويًا',
-                position: 'جناح أيمن',
-                bio: 'قائد المنتخب الجزائري وبطل كأس أمم إفريقيا 2019 ودوري أبطال أوروبا مع مانشستر سيتي، ويعد من أعلى اللاعبين العرب والأفارقة دخلًا في العالم.'
-            },
-            {
-                name: 'كريستيانو رونالدو',
-                country: '🇵🇹 البرتغال',
-                club: 'النصر السعودي',
-                age: '41 عامًا (مواليد 1985)',
-                netWorth: '1.4 مليار دولار',
-                annualIncome: '260+ مليون دولار سنويًا',
-                position: 'مهاجم',
-                bio: 'الهداف التاريخي لكرة القدم وأول لاعب تتجاوز ثروته المليار دولار بفضل عقوده القياسية وعلامته التجارية CR7.'
-            },
-            {
-                name: 'ليونيل ميسي',
-                country: '🇦🇷 الأرجنتين',
-                club: 'إنتر ميامي الأمريكي',
-                age: '39 عامًا (مواليد 1987)',
-                netWorth: '650 مليون دولار',
-                annualIncome: '135 مليون دولار سنويًا',
-                position: 'صانع ألعاب / مهاجم',
-                bio: 'أكثر لاعب تتويجًا بالألقاب في التاريخ وصاحب 8 كرات ذهبية، يجمع بين عقده في الدوري الأمريكي وشراكاته مع أديداس وآبل.'
-            },
-            {
-                name: 'كيليان مبابي',
-                country: '🇫🇷 فرنسا',
-                club: 'ريال مدريد الإسباني',
-                age: '27 عامًا (مواليد ديسمبر 1998)',
-                netWorth: '180 مليون دولار',
-                annualIncome: '100 مليون دولار (70M راتب + 30M إعلانات)',
-                position: 'مهاجم',
-                bio: 'قائد المنتخب الفرنسي ونجم هجوم ريال مدريد، يحتل المركز الثالث عالميًا في قائمة فوربس لأعلى لاعبي كرة القدم دخلًا.'
-            },
-            {
-                name: 'إيرلينغ هالاند',
-                country: '🇳🇴 النرويج',
-                club: 'مانشستر سيتي الإنجليزي',
-                age: '26 عامًا (مواليد يوليو 2000)',
-                netWorth: '139 مليون دولار',
-                annualIncome: '80 مليون دولار سنويًا',
-                position: 'رأس حربة',
-                bio: 'ماكينة الأهداف النرويجية وقائد منتخب بلاده نحو إنجاز إقصاء البرازيل في كأس العالم 2026.'
-            },
-            {
-                name: 'لامين يامال',
-                country: '🇪🇸 إسبانيا',
-                club: 'نادي برشلونة الإسباني',
-                age: '19 عامًا (مواليد يوليو 2007)',
-                netWorth: '75 مليون دولار',
-                annualIncome: '55 مليون دولار (35M راتب + 20M إعلانات)',
-                position: 'جناح أيمن',
-                bio: 'أصغر لاعب في قائمة فوربس لأعلى 10 لاعبين دخلًا لعام 2026، وتوّج بطلًا لكأس العالم 2026 مع منتخب إسبانيا.'
-            },
-            {
-                name: 'فينيسيوس جونيور',
-                country: '🇧🇷 البرازيل',
-                club: 'ريال مدريد الإسباني',
-                age: '26 عامًا (مواليد يوليو 2000)',
-                netWorth: '104 مليون دولار',
-                annualIncome: '76 مليون دولار سنويًا',
-                position: 'جناح أيسر',
-                bio: 'نجم ريال مدريد والمنتخب البرازيلي، جدد عقده حتى 2032 ويعد من أكثر اللاعبين قيمة تسويقية.'
-            },
-            {
-                name: 'محمد صلاح',
-                country: '🇪🇬 مصر',
-                club: 'طرابزون سبور التركي',
-                age: '34 عامًا (مواليد يونيو 1992)',
-                netWorth: '96 مليون دولار',
-                annualIncome: '40 مليون دولار سنويًا',
-                position: 'جناح أيمن',
-                bio: 'أسطورة الكرة المصرية والعربية، صاحب مسيرة ذهبية في البريميرليغ ودوري الأبطال مع عوائد إعلانية ضخمة.'
-            },
-            {
-                name: 'محمد أمين عمورة',
-                country: '🇩🇿 الجزائر',
-                club: 'فولفسبورغ الألماني',
-                age: '26 عامًا (مواليد فبراير 2000)',
-                netWorth: '18 مليون دولار',
-                annualIncome: '5.5 مليون دولار سنويًا',
-                position: 'مهاجم / جناح',
-                bio: 'أحد أسرع المهاجمين في البوندسليغا ومن أعمدة هجوم المنتخب الجزائري، يتميز بالانطلاقات الخاطفة والإنهاء الحاسم.'
-            },
-            {
-                name: 'ريان آيت نوري',
-                country: '🇩🇿 الجزائر',
-                club: 'وولفرهامبتون الإنجليزي',
-                age: '25 عامًا (مواليد يونيو 2001)',
-                netWorth: '22 مليون دولار',
-                annualIncome: '6.8 مليون دولار سنويًا',
-                position: 'ظهير أيسر',
-                bio: 'ظهير عصري يتمتع بمهارات مراوغة عالية وقدرة كبيرة على المساهمة الهجومية والدفاعية مع المنتخب الجزائري وفي الدوري الإنجليزي.'
-            }
-        ];
-
-        // =============================================================
-        // 7. أحداث المنتخبات الوطنية في العالم
-        // =============================================================
-        const NATIONAL_EVENTS = [
-            {
-                badge: '🇩🇿 تألق محاربي الصحراء',
-                title: 'الجزائر تقدم عروضًا هجومية قوية في مونديال 2026 وتواصل الصدارة القارية',
-                teams: '🇩🇿 الجزائر 3 - 3 النمسا 🇦🇹 • تأهل للدور الثاني',
-                flag1: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/-zzT3_3TWS1ZrjuUr-qs5A_500x500.png',
-                flag2: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/lYah1Uqw37XdicC6C4HNqg_500x500.png',
-                details: 'أبهر المنتخب الجزائري الجماهير العالمية بأدائه الهجومي الجريء وتأهله عن مجموعته في كأس العالم 2026، ليواصل مسيرته القوية في موسم 2026/2027.'
-            },
-            {
-                badge: '🏆 نهائي كأس العالم 2026',
-                title: 'إسبانيا بطلة العالم للمرة الثانية في تاريخها',
-                teams: '🇪🇸 إسبانيا 1 - 0 الأرجنتين 🇦🇷 (بعد التمديد)',
-                flag1: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/5hLkf7KFHhmpaiOJQv8LmA_500x500.png',
-                flag2: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/1xBWyjjkA6vEWopPK3lIPA_500x500.png',
-                details: 'في 19 يوليو 2026 على ملعب ميتلايف، حسم الماتادور الإسباني اللقب العالمي أمام الأرجنتين بهدف في الأشواط الإضافية.'
-            },
-            {
-                badge: '🇲🇦 إنجاز مغربي كبير',
-                title: 'المغرب يقصي هولندا وكندا ويبلغ ربع النهائي',
-                teams: '🇲🇦 المغرب 3 - 0 كندا 🇨🇦 (ثمن النهائي)',
-                flag1: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/I3gt2Ew39ux3GGdZ-4JE3g_500x500.png',
-                flag2: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/H23oIEP6qK-zNc3O8abnIA_500x500.png',
-                details: 'تخطى أسود الأطلس هولندا بركلات الترجيح ثم تفوقوا على كندا بثلاثية نظيفة في دور الـ16.'
-            },
-            {
-                badge: '🇳🇴 مفاجأة المونديال',
-                title: 'النرويج بقيادة هالاند تطيح بالبرازيل من ثمن النهائي',
-                teams: '🇳🇴 النرويج 2 - 1 البرازيل 🇧🇷',
-                flag1: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/lLDKax72TPgU_Hcj0W-DOg_500x500.png',
-                flag2: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/zKLzoJVYz0bb6oAnPUdwWQ_500x500.png',
-                details: 'صنع المنتخب النرويجي أكبر مفاجآت البطولة بإقصاء البرازيل بنتيجة 2-1.'
-            },
-            {
-                badge: '🥉 مباراة المركز الثالث',
-                title: 'مهرجان 10 أهداف يمنح إنجلترا البرونزية أمام فرنسا',
-                teams: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا 6 - 4 فرنسا 🇫🇷',
-                flag1: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/DTqIL8Ba3KIuxGkpXw5ayA_500x500.png',
-                flag2: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/z3JEQB3coEAGLCJBEUzQ2A_500x500.png',
-                details: 'مواجهة مفتوحة مثيرة شهدت تسجيل 10 أهداف حسمها المنتخب الإنجليزي لصالحه.'
-            },
-            {
-                badge: '🇪🇬 تأهل الفراعنة',
-                title: 'مصر تقصي أستراليا بركلات الترجيح وتبلغ ثمن النهائي',
-                teams: '🇪🇬 مصر 1 (4) - (2) 1 أستراليا 🇦🇺',
-                flag1: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/lYah1Uqw37XdicC6C4HNqg_500x500.png',
-                flag2: 'https://ssl.gstatic.com/onebox/media/sports/logos/optimized/H23oIEP6qK-zNc3O8abnIA_500x500.png',
-                details: 'نجح المنتخب المصري في تخطي أستراليا بركلات الترجيح ليضرب موعدًا مع الأرجنتين في دور الـ16.'
-            }
-        ];
-
-        let activeMatchTab = 'upcoming';
-        let activeLeagueFilter = 'all';
-
-        // رسم أخبار الجزائر
-        function renderAlgeriaNews() {
-            const grid = document.getElementById('algeria-news-grid');
-            grid.innerHTML = ALGERIA_NEWS.map(item => `
-                <div class="card-hover glass-panel rounded-3xl p-6 border border-emerald-400/25 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">${item.badge}</span>
-                            <span class="text-[11px] text-gray-400">${item.time}</span>
-                        </div>
-                        <h3 class="text-base sm:text-lg font-black text-white leading-snug mb-3">${item.title}</h3>
-                        <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${item.details}</p>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // رسم إحصائيات المباراة الجارية
-        function renderLiveStats() {
-            const container = document.getElementById('live-stats-bars');
-            if (!container) return;
-            container.innerHTML = LIVE_MATCH_STATS.map(stat => {
-                const total = stat.home + stat.away || 1;
-                const homePct = Math.round((stat.home / total) * 100);
-                const awayPct = 100 - homePct;
-                return `
-                    <div>
-                        <div class="flex justify-between text-xs font-bold mb-1">
-                            <span class="text-cyan-400 font-mono">${stat.home}${stat.unit}</span>
-                            <span class="text-gray-200">${stat.label}</span>
-                            <span class="text-emerald-400 font-mono">${stat.away}${stat.unit}</span>
-                        </div>
-                        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden flex">
-                            <div style="width: ${homePct}%" class="bg-gradient-to-l from-cyan-400 to-blue-500 h-full"></div>
-                            <div style="width: ${awayPct}%" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // رسم بطاقات المباريات
-        function renderMatches() {
-            const grid = document.getElementById('matches-grid');
-            const filtered = MATCHES_DATA.filter(m => {
-                const matchStatus = m.status === activeMatchTab;
-                const matchLeague = activeLeagueFilter === 'all' || m.league === activeLeagueFilter;
-                return matchStatus && matchLeague;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-400 glass-panel rounded-2xl">لا توجد مباريات في هذا التصنيف حاليًا.</div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(m => {
-                const isDone = m.status === 'finished';
-                const isDz = m.league.includes('الجزائري');
-                return `
-                    <div class="card-hover glass-panel rounded-3xl p-5 flex flex-col justify-between ${isDz ? 'border-emerald-400/35' : ''}">
-                        <div>
-                            <div class="flex items-center justify-between text-[11px] font-bold pb-3 mb-4 border-b border-white/10">
-                                <span class="${isDz ? 'text-emerald-400' : 'text-cyan-300'}">${m.league}</span>
-                                <span class="text-gray-400">${m.date}</span>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2 my-3">
-                                <div class="flex flex-col items-center text-center w-1/3">
-                                    <img src="${m.homeLogo}" onerror="this.src='https://placehold.co/48x48/1e293b/ffffff?text=H'" alt="${m.home}" class="w-11 h-11 object-contain mb-2">
-                                    <span class="text-xs sm:text-sm font-black text-white leading-snug">${m.home}</span>
-                                </div>
-
-                                <div class="text-center w-1/3">
-                                    ${isDone
-                                        ? `<div class="text-2xl font-black font-mono text-white bg-black/50 py-1.5 px-3 rounded-xl border border-white/10">${m.homeScore} - ${m.awayScore}</div>`
-                                        : `<div class="text-xs font-black text-amber-400 bg-amber-500/15 border border-amber-500/30 py-1.5 px-2.5 rounded-xl">VS</div>`
-                                    }
-                                    <span class="text-[10px] text-gray-400 block mt-1.5">${m.stadium}</span>
-                                </div>
-
-                                <div class="flex flex-col items-center text-center w-1/3">
-                                    <img src="${m.awayLogo}" onerror="this.src='https://placehold.co/48x48/1e293b/ffffff?text=A'" alt="${m.away}" class="w-11 h-11 object-contain mb-2">
-                                    <span class="text-xs sm:text-sm font-black text-white leading-snug">${m.away}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="pt-4 mt-3 border-t border-white/10">
-                            ${isDone
-                                ? `<p class="text-xs text-gray-300 leading-relaxed">${m.summary}</p>`
-                                : `
-                                    <div class="flex justify-between text-[11px] text-gray-300 mb-1.5">
-                                        <span>المضيف ${m.statsPreview.homeWin}</span>
-                                        <span>تعادل ${m.statsPreview.draw}</span>
-                                        <span>الضيف ${m.statsPreview.awayWin}</span>
-                                    </div>
-                                    <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden flex">
-                                        <div style="width: ${m.statsPreview.homeWin}" class="bg-emerald-400"></div>
-                                        <div style="width: ${m.statsPreview.draw}" class="bg-purple-400"></div>
-                                        <div style="width: ${m.statsPreview.awayWin}" class="bg-amber-400"></div>
-                                    </div>
-                                `
-                            }
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function switchMatchTab(tab, btn) {
-            activeMatchTab = tab;
-            document.querySelectorAll('.match-tab-btn').forEach(b => {
-                b.className = 'match-tab-btn px-4 py-2 rounded-xl bg-white/10 text-gray-200 hover:bg-white/15 font-bold text-xs';
-            });
-            btn.className = 'match-tab-btn px-4 py-2 rounded-xl bg-gradient-to-l from-emerald-400 to-cyan-400 text-gray-950 font-black text-xs';
-            renderMatches();
-        }
-
-        function filterLeague(league, btn) {
-            activeLeagueFilter = league;
-            document.querySelectorAll('.league-btn').forEach(b => {
-                b.className = 'league-btn px-3.5 py-1.5 rounded-xl bg-white/5 text-gray-300 hover:text-white text-xs font-bold whitespace-nowrap';
-            });
-            btn.className = 'league-btn px-3.5 py-1.5 rounded-xl bg-purple-500/30 border border-purple-400/40 text-white text-xs font-extrabold whitespace-nowrap';
-            renderMatches();
-        }
-
-        // رسم الأخبار العالمية
-        function renderGlobalNews() {
-            const grid = document.getElementById('global-news-grid');
-            grid.innerHTML = GLOBAL_NEWS.map(news => `
-                <div class="card-hover glass-panel rounded-3xl p-6 flex flex-col justify-between">
-                    <div>
-                        <span class="inline-block px-3 py-1 rounded-full ${news.tagColor} text-xs font-extrabold mb-3">${news.category}</span>
-                        <h3 class="text-base sm:text-lg font-black text-white leading-snug mb-3">${news.title}</h3>
-                        <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">${news.body}</p>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // رسم بطاقات اللاعبين
-        function renderPlayers() {
-            const grid = document.getElementById('players-grid');
-            const query = (document.getElementById('search-players')?.value || '').toLowerCase();
-            const filtered = PLAYERS_DATA.filter(p =>
-                p.name.toLowerCase().includes(query) ||
-                p.club.toLowerCase().includes(query) ||
-                p.country.includes(query)
-            );
-
-            grid.innerHTML = filtered.map((p, idx) => `
-                <div onclick="openPlayerModal(${idx})" class="cursor-pointer card-hover glass-panel rounded-3xl p-5 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold text-gray-200">${p.country}</span>
-                            <span class="text-[11px] font-bold text-purple-300">${p.position}</span>
-                        </div>
-                        <h3 class="text-lg font-black text-white">${p.name}</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">${p.club}</p>
-
-                        <div class="mt-4 space-y-2 text-xs">
-                            <div class="p-2.5 rounded-xl bg-black/45 border border-white/10 flex justify-between">
-                                <span class="text-gray-400">العمر:</span>
-                                <span class="font-bold text-white">${p.age}</span>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/25 flex justify-between">
-                                <span class="text-amber-300">الثروة:</span>
-                                <span class="font-black text-amber-400">${p.netWorth}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-cyan-300">
-                        <span>عرض التفاصيل والدخل السنوي</span>
-                        <span>←</span>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function openPlayerModal(index) {
-            const p = PLAYERS_DATA[index];
-            if (!p) return;
-            const body = document.getElementById('modal-body');
-            body.innerHTML = `
-                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-black">بطاقة النجم • موسم 2026/2027</span>
-                <h3 class="text-2xl sm:text-3xl font-black text-white mt-3">${p.name}</h3>
-                <p class="text-sm text-emerald-400 font-bold mt-1">${p.club} • ${p.country}</p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5 text-xs">
-                    <div class="p-3.5 rounded-2xl bg-black/50 border border-white/10">
-                        <span class="text-gray-400 block">العمر الحالي</span>
-                        <span class="text-sm font-black text-white mt-1 block">${p.age}</span>
-                    </div>
-                    <div class="p-3.5 rounded-2xl bg-black/50 border border-white/10">
-                        <span class="text-gray-400 block">صافي الثروة التقديرية</span>
-                        <span class="text-sm font-black text-amber-400 mt-1 block">${p.netWorth}</span>
-                    </div>
-                    <div class="sm:col-span-2 p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30">
-                        <span class="text-emerald-300 block">الدخل السنوي (الراتب + عقود الرعاية)</span>
-                        <span class="text-sm font-black text-white mt-1 block">${p.annualIncome}</span>
-                    </div>
-                </div>
-
-                <p class="text-sm text-gray-200 leading-relaxed bg-white/5 p-4 rounded-2xl border border-white/10">
-                    ${p.bio}
-                </p>
-            `;
-            document.getElementById('detail-modal').classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('detail-modal').classList.add('hidden');
-        }
-
-        // رسم أحداث المنتخبات الوطنية
-        function renderNationalEvents() {
-            const grid = document.getElementById('national-events-grid');
-            grid.innerHTML = NATIONAL_EVENTS.map(ev => `
-                <div class="card-hover glass-panel rounded-3xl p-5 flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="px-3 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold">${ev.badge}</span>
-                            <div class="flex items-center gap-1.5">
-                                <img src="${ev.flag1}" onerror="this.style.display='none'" alt="" class="w-6 h-6 object-contain">
-                                <img src="${ev.flag2}" onerror="this.style.display='none'" alt="" class="w-6 h-6 object-contain">
-                            </div>
-                        </div>
-                        <h3 class="text-base sm:text-lg font-black text-white leading-snug">${ev.title}</h3>
-                        <div class="my-3 px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs font-black text-amber-400 text-center">
-                            ${ev.teams}
-                        </div>
-                        <p class="text-xs text-gray-300 leading-relaxed">${ev.details}</p>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // =============================================================
-        // 8. ميزة التحديث الفوري للمعلومات والإحصائيات (Live Refresh)
-        // =============================================================
-        function refreshAllData() {
-            const icon = document.getElementById('refresh-icon');
-            icon.classList.remove('spin-refresh');
-            void icon.offsetWidth;
-            icon.classList.add('spin-refresh');
-
-            // تحديث توقيت آخر تحديث
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            document.getElementById('last-updated-text').textContent = `آخر تحديث فوري للمعلومات: الساعة ${timeStr} • 28 نوفمبر 2026`;
-
-            // تحديث دقيقة المباراة الجارية بشكل واقعي
-            const minEl = document.getElementById('live-minute');
-            if (minEl) {
-                const currentMin = parseInt(minEl.textContent, 10) || 79;
-                if (currentMin < 90) {
-                    minEl.textContent = currentMin + 1;
-                }
-            }
-
-            // إعادة رسم الأقسام
-            renderAlgeriaNews();
-            renderLiveStats();
-            renderMatches();
-            renderGlobalNews();
-            renderPlayers();
-            renderNationalEvents();
-            runUniversalSearch();
-            // إظهار إشعار التحديث
-            const toast = document.getElementById('toast-box');
-            toast.classList.remove('hidden');
-            setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3000);
-        }
-
-        // =============================================================
-        // 9. محرك الموسوعة الضخمة وتوليد السجلات التحليلية (حتى 100 مليون كلمة)
-        // =============================================================
-        let generatedArchiveText = '';
-        let totalGeneratedWords = 0;
-
-        const ANALYTICAL_CHUNKS = [
-            'تحليل تكتيكي مفصل لمباريات المنتخب الجزائري والدوري الجزائري المحترف موسم 2026/2027 مع قراءة شاملة للانتشار الدفاعي والتحولات الهجومية السريعة.',
-            'إحصائيات الأداء الفردي والجماعي في الدوريات الأوروبية الكبرى: معدلات التمرير التقدمي، الضغط العكسي، التسديدات المتوقعة xG، وصناعة الفرص الخطيرة.',
-            'دراسة مقارنة لثروات وعقود نجوم كرة القدم العالمية وفق تقارير 2026، وتأثير حقوق الرعاية والعلامات التجارية على القيمة السوقية للاعبين.',
-            'أرشيف المنتخبات الوطنية ومواجهات كأس العالم FIFA 2026™ مع تحليل أبرز اللحظات الحاسمة والأرقام القياسية للمنتخبات العربية والإفريقية والعالمية.'
-        ];
-
-        function openMegaVaultModal() {
-            const sec = document.getElementById('mega-vault-section');
-            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function generateMassiveRecords(targetWords) {
-            try {
-                const safeCount = Math.min(Number(targetWords) || 10000, 1000000);
-                const sampleChunk = ANALYTICAL_CHUNKS.join(' ');
-                const wordsPerChunk = sampleChunk.trim().split(/\s+/).length || 1;
-                const repeatCount = Math.max(1, Math.ceil(safeCount / wordsPerChunk));
-
-                let buffer = '';
-                const previewCap = Math.min(repeatCount, 120);
-                for (let i = 1; i <= repeatCount; i++) {
-                    const line = `[سجل #${i}] ${sampleChunk}\n`;
-                    if (i <= previewCap) {
-                        buffer += line;
-                    }
-                }
-
-                totalGeneratedWords += safeCount;
-                generatedArchiveText = `=== Z4 SOCCER MEGA ARCHIVE (2026/2027) ===\nإجمالي الكلمات المولّدة: ${totalGeneratedWords.toLocaleString()} كلمة\n\n` + buffer;
-
-                document.getElementById('generated-words-count').textContent = totalGeneratedWords.toLocaleString() + ' كلمة';
-                document.getElementById('simulated-scale-label').textContent = 'توليد فعلي (' + safeCount.toLocaleString() + ')';
-                document.getElementById('mega-preview-box').textContent = buffer.slice(0, 14000) + '\n\n... [تم توليد ' + safeCount.toLocaleString() + ' كلمة بنجاح وجاهز للتصدير]';
-            } catch (err) {
-                document.getElementById('mega-preview-box').textContent = 'تعذر إتمام التوليد بسبب قيود الذاكرة في المتصفح: ' + err.message;
-            }
-        }
-
-        function simulateHundredMillionScale() {
-            const hundredMillion = 100000000;
-            const blockPhrase = 'z4-soccer-algeria-world-football-analytics-2026-2027 ';
-            const wordsInBlock = blockPhrase.trim().split(/\s+/).length;
-            const virtualBlocks = Math.floor(hundredMillion / wordsInBlock);
-
-            totalGeneratedWords += hundredMillion;
-            const reportText = [
-                '============================================================',
-                'محاكاة الموسوعة الفائقة (100,000,000 كلمة) - z4 soccer',
-                '============================================================',
-                '• الهدف المطلوب: 100,000,000 كلمة (مقياس موسوعي ضخم)',
-                '• عدد الكتل التحليلية المفهرسة افتراضيًا: ' + virtualBlocks.toLocaleString() + ' كتلة',
-                '• المحاور المشمولة: المنتخب الجزائري، الرابطة المحترفة الأولى، البريميرليغ، الليغا، دوري الأبطال، مونديال 2026، وثروات اللاعبين.',
-                '• ملاحظة تقنية: لتفادي تجمّد أو انهيار متصفح المستخدم عند محاولة طباعة 100 مليون نص خام دفعة واحدة في الذاكرة، يعتمد النظام فهرسةً عالية السرعة وتوليدًا تدريجيًا آمنًا.'
-            ].join('\n');
-
-            generatedArchiveText = reportText;
-            document.getElementById('generated-words-count').textContent = totalGeneratedWords.toLocaleString() + ' كلمة';
-            document.getElementById('simulated-scale-label').textContent = '100,000,000 كلمة (مفعّل)';
-            document.getElementById('mega-preview-box').textContent = reportText;
-        }
-
-        function downloadGeneratedArchive() {
-            if (!generatedArchiveText) {
-                generateMassiveRecords(25000);
-            }
-            const blob = new Blob([generatedArchiveText], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'z4-soccer-encyclopedia-2026-2027.txt';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        function clearGeneratedArchive() {
-            generatedArchiveText = '';
-            totalGeneratedWords = 0;
-            document.getElementById('generated-words-count').textContent = '0';
-            document.getElementById('simulated-scale-label').textContent = 'جاهز للتشغيل';
-            document.getElementById('mega-preview-box').textContent = 'تم مسح المعاينة. اختر أحد أزرار التوليد أو المحاكاة أعلاه للبدء من جديد.';
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            playFogSequence();
-            renderAlgeriaNews();
-            renderLiveStats();
-            renderMatches();
-            renderGlobalNews();
-            renderPlayers();
-            renderNationalEvents();
-            runUniversalSearch();
-        });
-    </script>
-</body>
-</html>
+    <div class="grid">
+
+      <div class="match-card" data-search="ليدز يونايتد كوفنتري سيتي الدوري الإنجليزي">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>الجولة الماضية</span></div>
+        <div class="team-row winner"><span class="name">ليدز يونايتد</span><span class="score">3</span></div>
+        <div class="team-row"><span class="name">كوفنتري سيتي</span><span class="score">0</span></div>
+      </div>
+
+      <div class="match-card" data-search="برينتفورد مانشستر يونايتد الدوري الإنجليزي">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>الجولة الماضية</span></div>
+        <div class="team-row winner"><span class="name">برينتفورد</span><span class="score">4</span></div>
+        <div class="team-row"><span class="name">مانشستر يونايتد</span><span class="score">0</span></div>
+      </div>
+
+      <div class="match-card" data-search="إبسويتش تاون أستون فيلا الدوري الإنجليزي">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>الجولة الماضية</span></div>
+        <div class="team-row"><span class="name">إبسويتش تاون</span><span class="score">2</span></div>
+        <div class="team-row"><span class="name">أستون فيلا</span><span class="score">2</span></div>
+      </div>
+
+      <div class="match-card" data-search="نوتنغهام فورست تشيلسي الدوري الإنجليزي">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>قبل جولتين</span></div>
+        <div class="team-row winner"><span class="name">نوتنغهام فورست</span><span class="score">3</span></div>
+        <div class="team-row"><span class="name">تشيلسي</span><span class="score">2</span></div>
+      </div>
+
+      <div class="match-card" data-search="ليفربول مانشستر يونايتد الدوري الإنجليزي">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>قبل جولتين</span></div>
+        <div class="team-row winner"><span class="name">ليفربول</span><span class="score">4</span></div>
+        <div class="team-row"><span class="name">مانشستر يونايتد</span><span class="score">0</span></div>
+      </div>
+
+      <div class="match-card" data-search="نيوكاسل يونايتد آرسنال الدوري الإنجليزي">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>قبل جولتين</span></div>
+        <div class="team-row"><span class="name">نيوكاسل يونايتد</span><span class="score">2</span></div>
+        <div class="team-row"><span class="name">آرسنال</span><span class="score">2</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" id="liga" data-section>
+    <div class="section-head">
+      <h2>الليغا الإسبانية</h2>
+      <span class="tag">آخر النتائج</span>
+    </div>
+    <div class="grid">
+
+      <div class="match-card" data-search="أتلتيك بلباو مالقة الليغا الإسبانية">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>الجولة الماضية</span></div>
+        <div class="team-row winner"><span class="name">أتلتيك بلباو</span><span class="score">4</span></div>
+        <div class="team-row"><span class="name">مالقة</span><span class="score">3</span></div>
+      </div>
+
+      <div class="match-card" data-search="أتلتيكو مدريد إلتشي الليغا الإسبانية">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>الجولة الماضية</span></div>
+        <div class="team-row winner"><span class="name">أتلتيكو مدريد</span><span class="score">3</span></div>
+        <div class="team-row"><span class="name">إلتشي</span><span class="score">2</span></div>
+      </div>
+
+      <div class="match-card" data-search="رايو فاليكانو ريال بيتيس الليغا الإسبانية">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>الجولة الماضية</span></div>
+        <div class="team-row winner"><span class="name">رايو فاليكانو</span><span class="score">1</span></div>
+        <div class="team-row"><span class="name">ريال بيتيس</span><span class="score">0</span></div>
+      </div>
+
+      <div class="match-card" data-search="برشلونة فياريال الليغا الإسبانية">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>قبل جولتين</span></div>
+        <div class="team-row winner"><span class="name">برشلونة</span><span class="score">3</span></div>
+        <div class="team-row"><span class="name">فياريال</span><span class="score">2</span></div>
+      </div>
+
+      <div class="match-card" data-search="ريال مدريد سلتا فيغو الليغا الإسبانية">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>قبل جولتين</span></div>
+        <div class="team-row winner"><span class="name">ريال مدريد</span><span class="score">2</span></div>
+        <div class="team-row"><span class="name">سلتا فيغو</span><span class="score">1</span></div>
+      </div>
+
+      <div class="match-card" data-search="أتلتيكو مدريد خيتافي الليغا الإسبانية">
+        <div class="match-meta"><span class="status-final">انتهت</span><span>قبل جولتين</span></div>
+        <div class="team-row winner"><span class="name">أتلتيكو مدريد</span><span class="score">3</span></div>
+        <div class="team-row"><span class="name">خيتافي</span><span class="score">0</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" id="upcoming" data-section>
+    <div class="section-head">
+      <h2>المباريات القادمة</h2>
+      <span class="tag">نسب الفوز المتوقعة</span>
+    </div>
+    <div class="grid">
+
+      <div class="match-card" data-search="آرسنال مانشستر سيتي الدوري الإنجليزي قادمة">
+        <span class="league-badge">الدوري الإنجليزي</span>
+        <div class="match-meta"><span>الأحد · 29 نوفمبر</span><span>17:30 بتوقيت الجزائر</span></div>
+        <div class="team-row"><span class="name">آرسنال</span></div>
+        <div class="team-row"><span class="name">مانشستر سيتي</span></div>
+        <div class="probs">فوز آرسنال <b>48٪</b> · تعادل <b>26٪</b> · فوز سيتي <b>27٪</b></div>
+      </div>
+
+      <div class="match-card" data-search="إيفرتون ليفربول الدوري الإنجليزي قادمة">
+        <span class="league-badge">الدوري الإنجليزي</span>
+        <div class="match-meta"><span>الأحد · 29 نوفمبر</span><span>14:00 بتوقيت الجزائر</span></div>
+        <div class="team-row"><span class="name">إيفرتون</span></div>
+        <div class="team-row"><span class="name">ليفربول</span></div>
+        <div class="probs">فوز إيفرتون <b>22٪</b> · تعادل <b>24٪</b> · فوز ليفربول <b>55٪</b></div>
+      </div>
+
+      <div class="match-card" data-search="ريال مدريد ديبورتيفو ألافيس الليغا قادمة">
+        <span class="league-badge">الليغا</span>
+        <div class="match-meta"><span>السبت · 28 نوفمبر</span><span>21:00 بتوقيت الجزائر</span></div>
+        <div class="team-row"><span class="name">ريال مدريد</span></div>
+        <div class="team-row"><span class="name">ديبورتيفو ألافيس</span></div>
+        <div class="probs">فوز مدريد <b>85٪</b> · تعادل <b>10٪</b> · فوز ألافيس <b>6٪</b></div>
+      </div>
+
+      <div class="match-card" data-search="ديبورتيفو لاكورونيا برشلونة الليغا قادمة">
+        <span class="league-badge">الليغا</span>
+        <div class="match-meta"><span>الأحد · 29 نوفمبر</span><span>17:15 بتوقيت الجزائر</span></div>
+        <div class="team-row"><span class="name">ديبورتيفو لاكورونيا</span></div>
+        <div class="team-row"><span class="name">برشلونة</span></div>
+        <div class="probs">فوز الديبور <b>9٪</b> · تعادل <b>12٪</b> · فوز برشلونة <b>80٪</b></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" id="news" data-section>
+    <div class="section-head">
+      <h2>أخبار وتحليلات</h2>
+      <span class="tag">اليوم</span>
+    </div>
+    <div class="news-grid">
+
+      <article class="news-card" data-search="برينتفورد مانشستر يونايتد خبر تحليل">
+        <span class="cat">الدوري الإنجليزي</span>
+        <h3>برينتفورد يفسد مفاجآت أولد ترافورد</h3>
+        <p>انتصار كاسح لبرينتفورد على مانشستر يونايتد يعيد فتح النقاش حول استقرار الفريق هذا الموسم.</p>
+        <time>اليوم</time>
+      </article>
+
+      <article class="news-card" data-search="مالقة أتلتيك بلباو خبر تحليل">
+        <span class="cat">الليغا</span>
+        <h3>مباراة أهداف في مالقة</h3>
+        <p>سبعة أهداف بين مالقة وأتلتيك بلباو في مواجهة لم تهدأ وتيرتها من الدقيقة الأولى.</p>
+        <time>اليوم</time>
+      </article>
+
+      <article class="news-card" data-search="ريال مدريد ألافيس خبر تحليل">
+        <span class="cat">صدارة الليغا</span>
+        <h3>ريال مدريد يواجه ألافيس بثقة عالية</h3>
+        <p>التوقعات تمنح ريال مدريد الأفضلية الكبرى في مواجهة الليلة أمام ألافيس بنسبة فوز تتجاوز الثمانين بالمئة.</p>
+        <time>اليوم</time>
+      </article>
+
+      <article class="news-card" data-search="آرسنال مانشستر سيتي خبر تحليل">
+        <span class="cat">صراع القمة</span>
+        <h3>آرسنال ومانشستر سيتي في موعد حاسم</h3>
+        <p>مواجهة الغد بين آرسنال ومانشستر سيتي قد تعيد ترتيب أوراق المنافسة على الصدارة في القمة الإنجليزية.</p>
+        <time>غدًا</time>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ملعب الآن — متابعة سريعة لنتائج ومباريات الدوريات الكبرى</span>
+    <span>تصميم وتطوير: <span class="credit">كنزي</span></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---- splash screen: multilingual greeting for 3s, then reveal ----
+  var greetings = ["Hello","Bonjour","مرحبًا","Hola","Ciao","Hallo","こんにちは","你好","Olá","Привет","नमस्ते","안녕하세요"];
+  var el = document.getElementById("greet");
+  var splash = document.getElementById("splash");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.body.style.overflow = "hidden";
+
+  function dismiss(){
+    if (splash.classList.contains("hide")) return;
+    splash.classList.add("hide");
+    document.body.style.overflow = "";
+  }
+
+  if (reduced) {
+    el.textContent = "مرحبًا بكم في ملعب الآن";
+    setTimeout(dismiss, 900);
+  } else {
+    var i = 0;
+    el.textContent = greetings[0];
+    var interval = setInterval(function(){
+      i++;
+      if (i >= greetings.length) { clearInterval(interval); return; }
+      el.style.animation = "none";
+      void el.offsetWidth;
+      el.textContent = greetings[i];
+      el.style.animation = "";
+    }, 300);
+    setTimeout(function(){ clearInterval(interval); dismiss(); }, 3000);
+  }
+  splash.addEventListener("click", dismiss);
+
+  // ---- search across match/news cards ----
+  var input = document.getElementById("search");
+  var cards = Array.prototype.slice.call(document.querySelectorAll("[data-search]"));
+  var sections = Array.prototype.slice.call(document.querySelectorAll("[data-section]"));
+  var status = document.getElementById("search-status");
+  var noResults = document.getElementById("no-results");
+  var webLink = document.getElementById("web-search-link");
+
+  input.addEventListener("input", function(){
+    var q = input.value.trim();
+    if (!q) {
+      cards.forEach(function(c){ c.hidden = false; });
+      sections.forEach(function(s){ s.hidden = false; });
+      status.classList.remove("show");
+      noResults.classList.remove("show");
+      return;
+    }
+    var visibleCount = 0;
+    cards.forEach(function(c){
+      var match = c.getAttribute("data-search").indexOf(q) !== -1 ||
+                  c.textContent.indexOf(q) !== -1;
+      c.hidden = !match;
+      if (match) visibleCount++;
+    });
+    sections.forEach(function(s){
+      var anyVisible = Array.prototype.some.call(s.querySelectorAll("[data-search]"), function(c){ return !c.hidden; });
+      s.hidden = !anyVisible;
+    });
+    status.textContent = visibleCount + " نتيجة لـ \"" + q + "\"";
+    status.classList.add("show");
+    noResults.classList.toggle("show", visibleCount === 0);
+    webLink.href = "https://www.google.com/search?q=" + encodeURIComponent(q + " كرة القدم");
+  });
+})();
+</script>
